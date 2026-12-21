@@ -1,5 +1,6 @@
 import { formatProviderDate } from "@/lib/utilFunctions";
 import { Search, Star } from "lucide-react";
+import Loader from "@/components/common/Loader";
 
 type ProviderReviewRecord = {
   id: string;
@@ -68,9 +69,7 @@ function ProviderReviewListing({
       </div>
 
       {loading && !hasData ? (
-        <div className="py-14 text-center text-sm text-[var(--muted)]">
-          Loading your reviews…
-        </div>
+        <Loader label="Loading your reviews..." />
       ) : filteredReviews.length ? (
         <div className="divide-y divide-[var(--line)]">
           {filteredReviews.map((review) => (

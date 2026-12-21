@@ -7,15 +7,14 @@ import {
   Star,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { useListProviderServices } from "@/data/CUSTOMER/CustomerQueries";
+import Loader from "@/components/common/Loader";
+import { useListProviderServices, useProviderCustomerReviews } from "@/data/CUSTOMER/CustomerQueries";
 import { formatCurrency } from "@/lib/utilFunctions";
 import ProviderProfilePageSkeleton from "./Skeleton/ProviderProfilePageSkeleton";
 
 export default function ProviderProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const { data, error, isLoading } = useListProviderServices();
-
-  console.log("ProviderProfilePage data:", data);
+  const { data, isLoading } = useListProviderServices();
   const services = useMemo(
     () =>
       (data ?? []).filter(
@@ -27,31 +26,14 @@ export default function ProviderProfilePage() {
     [data, id],
   );
   const provider = services[0]?.provider;
+  const reviewsQuery = useProviderCustomerReviews(provider?.userId ? id : undefined);
+  const reviews = reviewsQuery.data ?? [];
+  const averageRating = reviews.length
+    ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length
+    : 0;
 
   if (isLoading) {
     return <ProviderProfilePageSkeleton />;
-  }
-
-  if (error) {
-    return (
-      <section className="mx-auto max-w-[1080px] space-y-4 px-4 py-10 text-[var(--text)]">
-        <Link
-          to="/service-providers"
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-        >
-          <ArrowLeft size={16} />
-          Back to service providers
-        </Link>
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-sm text-rose-700 dark:text-rose-300"
-        >
-          {error instanceof Error
-            ? error.message
-            : "Unable to load this provider profile."}
-        </div>
-      </section>
-    );
   }
 
   if (!id || !provider || services.length === 0) {
@@ -136,7 +118,7 @@ export default function ProviderProfilePage() {
               </span>
               <span className="inline-flex items-center gap-1 text-[var(--muted)]">
                 <Star size={15} />
-                Ratings not available yet
+                {reviews.length ? `${averageRating.toFixed(1)} · ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}` : "No reviews yet"}
               </span>
             </div>
           </div>
@@ -184,6 +166,33 @@ export default function ProviderProfilePage() {
           ))}
         </div>
       </div>
+
+      <section aria-labelledby="provider-reviews-heading" className="space-y-4">
+        <div>
+          <h2 id="provider-reviews-heading" className="text-xl font-semibold">Customer reviews</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Feedback from customers who booked this provider.
+          </p>
+        </div>
+        {reviewsQuery.isLoading ? (
+          <Loader label="Loading reviews..." />
+        ) : reviews.length ? (
+          <div className="grid gap-3 md:grid-cols-2">
+            {reviews.map((review) => (
+              <article key={review.id} className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-medium">{review.customerName}</p>
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><Star size={14} fill="currentColor" />{review.rating}</span>
+                </div>
+                {review.comment ? <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[var(--muted)]">{review.comment}</p> : <p className="mt-3 text-sm text-[var(--muted)]">No written comment.</p>}
+                <time className="mt-3 block text-xs text-[var(--muted)]" dateTime={review.createdAt}>{review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ""}</time>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6 text-sm text-[var(--muted)]">No customer reviews yet.</div>
+        )}
+      </section>
     </section>
   );
 }

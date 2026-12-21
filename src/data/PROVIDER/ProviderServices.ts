@@ -115,6 +115,22 @@ export async function getCurrentProvider(userId: string) {
   return data?.find((provider) => provider !== null) ?? null;
 }
 
+export type ProviderProfileInput = {
+  businessName: string;
+  serviceArea: string;
+  bio?: string;
+  experience?: string;
+  availabilityStatus?: "ONLINE" | "OFFLINE" | "BUSY";
+};
+
+export async function updateMyProviderProfile(input: ProviderProfileInput) {
+  const { data, errors } =
+    await client.mutations.updateMyProviderProfile(input);
+  throwModelErrors(errors, "Unable to update your provider profile.");
+  if (!data) throw new Error("Your provider profile was not updated.");
+  return data;
+}
+
 export async function getProviderWorkspace(providerId: string) {
   const [servicesResult, bookingsResult, reviewsResult] = await Promise.all([
     client.models.ProviderService.list({
@@ -150,9 +166,11 @@ export async function getProviderWorkspace(providerId: string) {
         id: booking.id,
         providerServiceId: booking.providerServiceId ?? "",
         status: booking.status ?? null,
+        agreedPrice: booking.agreedPrice ?? null,
         createdAt: booking.createdAt ?? "",
         updatedAt: booking.updatedAt ?? "",
         completedAt: booking.completedAt ?? null,
+        scheduledAt: booking.scheduledAt ?? null,
       })),
     reviews: (reviewsResult.data ?? [])
       .filter((review) => review !== null)

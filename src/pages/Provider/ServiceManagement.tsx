@@ -33,7 +33,7 @@ const emptyForm: ServiceForm = {
 };
 
 export default function ServiceManagement() {
-  const { data, error, isLoading, refetch } = useListServices();
+  const { data, isLoading, refetch } = useListServices();
   const { currentProvider: ProviderData } = useProvider();
 
   const createService = useCreateService();
@@ -55,7 +55,7 @@ export default function ServiceManagement() {
   );
   const [servicePendingDelete, setServicePendingDelete] =
     useState<ProviderService | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const services = data ?? [];
 
@@ -74,7 +74,7 @@ export default function ServiceManagement() {
   const openCreateForm = () => {
     setEditingService(null);
     setForm(emptyForm);
-    setActionError(null);
+    setFormError(null);
     setIsFormOpen(true);
   };
 
@@ -91,7 +91,7 @@ export default function ServiceManagement() {
       description: service.description ?? "",
       images: [],
     });
-    setActionError(null);
+    setFormError(null);
     setIsFormOpen(true);
   };
 
@@ -104,11 +104,11 @@ export default function ServiceManagement() {
 
   const saveService = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setActionError(null);
+    setFormError(null);
 
     const price = Number(form.price);
     if (!Number.isInteger(price) || price < 0) {
-      setActionError("Enter a valid whole-number price of zero or more.");
+      setFormError("Enter a valid whole-number price of zero or more.");
       return;
     }
 
@@ -117,11 +117,11 @@ export default function ServiceManagement() {
         ? form.customCategory.trim()
         : form.category.trim();
     if (!category || category.length > 80) {
-      setActionError("Choose or enter a category up to 80 characters.");
+      setFormError("Choose or enter a category up to 80 characters.");
       return;
     }
     if (!ProviderData) {
-      setActionError("Your provider profile is not available.");
+      setFormError("Your provider profile is not available.");
       return;
     }
 
@@ -166,12 +166,8 @@ export default function ServiceManagement() {
       setIsFormOpen(false);
       setEditingService(null);
       setForm(emptyForm);
-    } catch (mutationError) {
-      setActionError(
-        mutationError instanceof Error
-          ? mutationError.message
-          : "Unable to save this service.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     } finally {
       setSaving(false);
     }
@@ -179,7 +175,6 @@ export default function ServiceManagement() {
 
   const toggleService = async (service: ProviderService) => {
     setSavingServiceId(service.id);
-    setActionError(null);
     try {
       const updatedService = await updateServiceMutation.mutateAsync({
         isActive: !service.isActive,
@@ -189,12 +184,8 @@ export default function ServiceManagement() {
       if (!updatedService) {
         throw new Error("The service listing was not saved.");
       }
-    } catch (mutationError) {
-      setActionError(
-        mutationError instanceof Error
-          ? mutationError.message
-          : "Unable to update service availability.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     } finally {
       setSavingServiceId(null);
     }
@@ -204,16 +195,11 @@ export default function ServiceManagement() {
     if (!servicePendingDelete) return;
     const service = servicePendingDelete;
     setDeletingServiceId(service.id);
-    setActionError(null);
     try {
       await deleteServiceMutation.mutateAsync(service.id);
       setServicePendingDelete(null);
-    } catch (mutationError) {
-      setActionError(
-        mutationError instanceof Error
-          ? mutationError.message
-          : "Unable to delete this service.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     } finally {
       setDeletingServiceId(null);
     }
@@ -227,16 +213,7 @@ export default function ServiceManagement() {
         onAddService={openCreateForm}
       />
 
-      {(error || actionError) && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-sm text-rose-700 dark:text-rose-300"
-        >
-          {actionError ?? (error instanceof Error ? error.message : error)}
-        </div>
-      )}
-
-      {!isLoading && !error && data && !ProviderData && (
+      {!isLoading && data && !ProviderData && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-800 dark:text-amber-200">
           Your provider profile is not ready yet. Service listings will be
           available once your provider profile is approved.
@@ -277,7 +254,7 @@ export default function ServiceManagement() {
           editing={Boolean(editingService)}
           form={form}
           saving={saving}
-          error={actionError}
+          error={formError}
           onChange={setForm}
           onClose={closeForm}
           onSubmit={(event) => void saveService(event)}

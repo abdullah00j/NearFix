@@ -83,6 +83,11 @@ export const handler: AppSyncResolverHandler<
     if (!groups.includes("ADMIN")) {
       throw new Error("Forbidden: ADMIN access required");
     }
+    const actorId = String(identity.claims.sub ?? "");
+    const { data: actor } = await client.models.NearFixUser.get(
+      { id: actorId },
+      { authMode: "iam" },
+    );
 
     const { applicationId, applicationStatus } = event.arguments;
 
@@ -115,6 +120,39 @@ export const handler: AppSyncResolverHandler<
       throw new Error("Provider application not found");
     }
 
+    const saveAudit = async (status: ApplicationStatus) => {
+      const headers = event.request?.headers ?? {};
+      const ipHeader = Object.keys(headers).find(
+        (key) => key.toLowerCase() === "x-forwarded-for",
+      );
+      const agentHeader = Object.keys(headers).find(
+        (key) => key.toLowerCase() === "user-agent",
+      );
+      const { errors } = await client.models.AdminAuditLog.create(
+        {
+          actorId,
+          actorName: actor?.name || "Admin",
+          action: `PROVIDER_${status}`,
+          entityType: "PROVIDER",
+          entityId: applicationId,
+          entityName: application.businessName,
+          oldValues: JSON.stringify({ status: application.applicationStatus }),
+          newValues: JSON.stringify({ status }),
+          metadata: JSON.stringify({
+            applicationId,
+            providerUserId: application.userId,
+          }),
+          ipAddress: ipHeader ? String(headers[ipHeader]).slice(0, 1000) : null,
+          userAgent: agentHeader
+            ? String(headers[agentHeader]).slice(0, 1000)
+            : null,
+        },
+        { authMode: "iam" },
+      );
+      if (errors?.length)
+        throw new Error(errors.map(({ message }) => message).join("; "));
+    };
+
     // PENDING or REJECTED: update the application only.
     if (applicationStatus === "PENDING" || applicationStatus === "REJECTED") {
       const { data, errors } = await client.models.ProviderApplication.update(
@@ -132,6 +170,8 @@ export const handler: AppSyncResolverHandler<
       if (!data) {
         throw new Error("Failed to update provider application");
       }
+
+      await saveAudit(applicationStatus);
 
       logger.info("Provider application status updated", {
         applicationId,
@@ -222,6 +262,8 @@ export const handler: AppSyncResolverHandler<
     if (!updatedApplication) {
       throw new Error("Failed to approve provider application");
     }
+
+    await saveAudit("APPROVED");
 
     logger.info("Provider application approved", {
       applicationId,

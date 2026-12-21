@@ -37,7 +37,10 @@ src/
 │   └── ui/                        # Low-level UI primitives
 │
 ├── context/                       # Shared React state and data contexts
-├── data/                           # Role-specific API and TanStack Query layers
+├── data/                           # Role-specific and cross-role TanStack Query layers
+│   ├── NOTIFICATION/              # User notifications and read state
+│   ├── SUPPORT/                   # Support requests for customers and providers
+│   ├── BOOKING/                   # Booking lifecycle shared by customers and providers
 │   ├── ADMIN/                     # Admin keys, types, services, queries, mutations
 │   ├── CUSTOMER/                  # Customer keys, services, queries, mutations
 │   └── PROVIDER/                  # Provider keys, services, queries, mutations
@@ -124,7 +127,12 @@ Keep API calls out of route pages, feature components, contexts, and UI hooks. T
 src/data/ADMIN/     AdminKeys.ts, AdminTypes.ts, AdminServices.ts, AdminQueries.ts, AdminMutation.ts
 src/data/CUSTOMER/  CustomerKey.ts, CustomerServices.ts, CustomerQueries.ts, CustomerMutation.ts
 src/data/PROVIDER/  ProviderKeys.ts, ProviderServices.ts, ProviderQueries.ts, ProviderMutation.ts
+src/data/BOOKING/   BookingKeys.ts, BookingServices.ts, BookingQueries.ts, BookingMutations.ts
+src/data/NOTIFICATION/ NotificationServices.ts, NotificationQueries.ts, NotificationMutations.ts
+src/data/SUPPORT/ SupportServices.ts, SupportQueries.ts, SupportMutations.ts
 ```
+
+Features used by multiple role areas, such as customer-provider booking requests and negotiation, belong in a named cross-role folder under `src/data/` rather than in one role's service module.
 
 Follow this flow for new API-backed features:
 

@@ -8,12 +8,20 @@ import {
 import { adminKeys } from "./AdminKeys";
 import type { AdminDashboardData } from "./AdminServices";
 import type { ProviderApplication } from "./AdminTypes";
+import { listAdminAuditLogs, type AuditFilters } from "./AuditLogServices";
 
 export const useAdminDashboardQuery = (enabled = true) =>
   useQuery({
     queryKey: adminKeys.dashboard(),
     queryFn: getAdminDashboardData,
     enabled,
+  });
+
+export const useAdminAuditLogs = (filters: AuditFilters) =>
+  useQuery({
+    queryKey: adminKeys.auditLogs(filters),
+    queryFn: () => listAdminAuditLogs(filters),
+    refetchInterval: 15_000,
   });
 
 export const useAdminDocumentUrl = (path?: string | null) =>

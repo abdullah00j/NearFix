@@ -1,20 +1,11 @@
 import { Heart } from "lucide-react";
 import CustomerPageHeader from "../Shared/CustomerPageHeader";
+import type { CustomerFavourite } from "@/data/CUSTOMER/CustomerServices";
 
-type FavouriteProvider = {
-  id: string;
-  name: string;
-  service: string;
-  description: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  startingPrice: number;
-  initials: string;
-};
+
 
 interface FavHeaderProps {
-  favourites: FavouriteProvider[];
+  favourites: CustomerFavourite[];
 }
 
 export default function FavHeader({ favourites }: FavHeaderProps) {

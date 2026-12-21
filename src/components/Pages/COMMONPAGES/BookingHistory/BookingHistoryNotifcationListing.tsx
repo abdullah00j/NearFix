@@ -5,11 +5,15 @@ const referenceTime = Date.now();
 interface BookingHistoryNotifcationListingProps {
   filteredActivities: {
     id: string;
+    serviceId: string;
     status: "COMPLETED" | "CANCELED";
     description: string;
-    customer: string;
+    party: string;
     service: string;
     date: string;
+    location: string;
+    price: number;
+    canceledReason: string;
   }[];
 }
 
@@ -68,8 +72,21 @@ export default function BookingHistoryNotifcationListing({
                   <div className="min-w-0">
                     <h2 className="font-semibold">{title}</h2>
                     <p className="mt-1 text-sm text-[var(--muted)]">
-                      {activity.description} for {activity.customer}
+                      {activity.description || activity.service} ·{" "}
+                      {activity.party}
                     </p>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
+                      <span>{activity.location}</span>
+                      <span className="font-semibold text-[var(--text)]">
+                        ${activity.price}
+                      </span>
+                    </div>
+                    {activity.status === "CANCELED" &&
+                      activity.canceledReason && (
+                        <p className="mt-2 text-xs text-[var(--muted)]">
+                          Reason: {activity.canceledReason}
+                        </p>
+                      )}
                     <span className="mt-2 inline-flex rounded bg-panel-soft px-2 py-1 font-mono text-xs text-[var(--muted)]">
                       {activity.service} · {activity.id}
                     </span>

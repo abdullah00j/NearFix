@@ -1,56 +1,14 @@
 import { useMemo, useState } from "react";
-import { History } from "lucide-react";
+import { History, Search } from "lucide-react";
 import CommonPageHeader from "@/components/Pages/COMMONPAGES/Shared/CommonPageHeader";
+import Loader from "@/components/common/Loader";
 import BookingHistoryPills from "../../components/Pages/COMMONPAGES/BookingHistory/BookingHistoryPills";
 import BookingHistoryNotifcationListing from "../../components/Pages/COMMONPAGES/BookingHistory/BookingHistoryNotifcationListing";
+import { useCurrentUser } from "@/context/UserContext";
+import { useBookings } from "@/data/BOOKING/BookingQueries";
 
 type HistoryStatus = "COMPLETED" | "CANCELED";
 type HistoryFilter = "ALL" | HistoryStatus;
-
-type BookingActivity = {
-  id: string;
-  service: string;
-  description: string;
-  customer: string;
-  date: string;
-  status: HistoryStatus;
-};
-
-const bookingActivities: BookingActivity[] = [
-  {
-    id: "NF-24052",
-    service: "Home Cleaning",
-    description: "Two-bedroom deep clean",
-    customer: "Sam Rivera",
-    date: "2026-10-01T13:45:00",
-    status: "COMPLETED",
-  },
-  {
-    id: "NF-24039",
-    service: "Appliance Repair",
-    description: "Diagnose washing machine noise",
-    customer: "Taylor Kim",
-    date: "2026-09-27T12:30:00",
-    status: "COMPLETED",
-  },
-  {
-    id: "NF-24021",
-    service: "Painting",
-    description: "Touch up living room walls",
-    customer: "Casey Patel",
-    date: "2026-09-22T15:00:00",
-    status: "CANCELED",
-  },
-  {
-    id: "NF-23998",
-    service: "Furniture Assembly",
-    description: "Assemble bedroom wardrobe",
-    customer: "Riley Chen",
-    date: "2026-09-18T11:10:00",
-    status: "COMPLETED",
-  },
-];
-
 const filters: { label: string; value: HistoryFilter }[] = [
   { label: "All", value: "ALL" },
   { label: "Completed", value: "COMPLETED" },
@@ -58,49 +16,87 @@ const filters: { label: string; value: HistoryFilter }[] = [
 ];
 
 export default function BookingHistoryPage() {
-  const [activeFilter, setActiveFilter] = useState<HistoryFilter>("ALL");
-
-  const filteredActivities = useMemo(
-    () =>
-      bookingActivities.filter(
-        (activity) =>
-          activeFilter === "ALL" || activity.status === activeFilter,
-      ),
-    [activeFilter],
+  const { role, currentUser } = useCurrentUser();
+  const isProvider = role?.includes("PROVIDER") ?? false;
+  const bookingsQuery = useBookings(
+    isProvider ? "PROVIDER" : "CUSTOMER",
+    currentUser?.id,
   );
+  const [activeFilter, setActiveFilter] = useState<HistoryFilter>("ALL");
+  const [search, setSearch] = useState("");
+  const activities = (bookingsQuery.data ?? [])
+    .filter(
+      (booking) =>
+        booking.status === "COMPLETED" || booking.status === "CANCELED",
+    )
+    .map((booking) => ({
+      id: booking.id,
+      serviceId: booking.serviceId,
+      service: booking.service,
+      description: booking.description,
+      party: isProvider ? booking.customer : booking.provider,
+      date: booking.date,
+      status: booking.status as HistoryStatus,
+      location: booking.location,
+      price: booking.price,
+      canceledReason: booking.canceledReason ?? "",
+    }));
+  const filteredActivities = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return activities.filter((activity) => {
+      const matchesFilter =
+        activeFilter === "ALL" || activity.status === activeFilter;
+      const matchesSearch =
+        !query ||
+        [
+          activity.service,
+          activity.description,
+          activity.party,
+          activity.location,
+        ].some((value) => value.toLowerCase().includes(query));
+      return matchesFilter && matchesSearch;
+    });
+  }, [activeFilter, activities, search]);
 
   const counts: Record<HistoryFilter, number> = {
-    ALL: bookingActivities.length,
-    COMPLETED: bookingActivities.filter(
-      (activity) => activity.status === "COMPLETED",
-    ).length,
-    CANCELED: bookingActivities.filter(
-      (activity) => activity.status === "CANCELED",
-    ).length,
+    ALL: activities.length,
+    COMPLETED: activities.filter((activity) => activity.status === "COMPLETED")
+      .length,
+    CANCELED: activities.filter((activity) => activity.status === "CANCELED")
+      .length,
   };
 
   return (
     <section className="mx-auto max-w-[1280px] space-y-6 px-1 py-2 text-[var(--text)] md:px-2">
       <CommonPageHeader
-        eyebrow="Your activity"
+        eyebrow={isProvider ? "Provider activity" : "Your activity"}
         icon={<History size={16} />}
         title="Booking history"
-        description="A record of your completed and canceled service bookings."
+        description="Completed and canceled bookings with their final details."
         action={
           <span className="self-start rounded-xl border border-line bg-panel-soft px-3 py-2 text-sm text-[var(--muted)] sm:self-auto">
-            {bookingActivities.length} activities
+            {activities.length} activities
           </span>
         }
       />
-
       <BookingHistoryPills
         activeFilter={activeFilter}
         setActiveFilter={setActiveFilter}
         filters={filters}
         counts={counts}
       />
-
-      {filteredActivities.length === 0 ? (
+      <label className="flex h-11 w-full items-center gap-2 rounded-xl border border-line bg-[var(--panel)] px-3 text-[var(--muted)] sm:max-w-sm">
+        <Search size={16} />
+        <input
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search history"
+          className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+        />
+      </label>
+      {bookingsQuery.isLoading ? (
+        <Loader label="Loading booking history..." />
+      ) : filteredActivities.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-line bg-[var(--panel)] px-5 py-12 text-center">
           <History className="mx-auto text-primary" size={24} />
           <h2 className="mt-3 font-semibold">No booking activity yet</h2>

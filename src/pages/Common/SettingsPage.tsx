@@ -4,50 +4,15 @@ import CommonPageHeader from "@/components/Pages/COMMONPAGES/Shared/CommonPageHe
 import SettingthemeAppearance from "../../components/Pages/COMMONPAGES/Setting/SettingthemeAppearance";
 import SettingNotificationAppearance from "../../components/Pages/COMMONPAGES/Setting/SettingNotificationAppearance";
 import SettingLanguagePrefrences from "../../components/Pages/COMMONPAGES/Setting/SettingLanguagePrefrences";
+import { useCurrentUser } from "@/context/UserContext";
+import { useUpdateCurrentUserPreference } from "@/data/userMutations";
+import {
+  getNotificationPreferences,
+  notifyNotificationPreferencesChanged,
+  type NotificationPreferences,
+} from "@/lib/notificationPreferences";
 
 type Theme = "Light" | "Dark" | "System";
-type NotificationPreferences = {
-  bookingUpdates: boolean;
-  messages: boolean;
-  promotions: boolean;
-};
-
-const preferenceStorageKey = "nearfix:notification-preferences";
-const defaultPreferences: NotificationPreferences = {
-  bookingUpdates: true,
-  messages: true,
-  promotions: false,
-};
-
-const getStoredPreferences = (): NotificationPreferences => {
-  const savedPreferences = localStorage.getItem(preferenceStorageKey);
-  if (!savedPreferences) return defaultPreferences;
-
-  try {
-    const parsed: unknown = JSON.parse(savedPreferences);
-    if (
-      typeof parsed === "object" &&
-      parsed !== null &&
-      "bookingUpdates" in parsed &&
-      "messages" in parsed &&
-      "promotions" in parsed &&
-      typeof parsed.bookingUpdates === "boolean" &&
-      typeof parsed.messages === "boolean" &&
-      typeof parsed.promotions === "boolean"
-    ) {
-      return {
-        bookingUpdates: parsed.bookingUpdates,
-        messages: parsed.messages,
-        promotions: parsed.promotions,
-      };
-    }
-  } catch {
-    return defaultPreferences;
-  }
-
-  return defaultPreferences;
-};
-
 const getStoredTheme = (): Theme => {
   const theme = localStorage.getItem("theme");
   return theme === "Light" || theme === "Dark" || theme === "System"
@@ -56,16 +21,38 @@ const getStoredTheme = (): Theme => {
 };
 
 export default function SettingsPage() {
+  const { currentUser } = useCurrentUser();
+  const updatePreferenceMutation = useUpdateCurrentUserPreference();
+  const userId = currentUser?.id;
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
-  const [preferences, setPreferences] =
-    useState<NotificationPreferences>(getStoredPreferences);
-  const [language, setLanguage] = useState("English");
+  const [preferences, setPreferences] = useState<NotificationPreferences>(() =>
+    getNotificationPreferences(userId),
+  );
+  const [language, setLanguage] = useState(currentUser?.language || "English");
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem("theme", theme);
+    if (!userId) return;
+    setPreferences(getNotificationPreferences(userId));
+    if (currentUser?.language) setLanguage(currentUser.language);
+    if (
+      currentUser?.theme === "Light" ||
+      currentUser?.theme === "Dark" ||
+      currentUser?.theme === "System"
+    ) {
+      setTheme(currentUser.theme);
+      localStorage.setItem("theme", currentUser.theme);
+      window.dispatchEvent(new Event("nearfix:themechange"));
+    }
+  }, [currentUser?.language, currentUser?.theme, userId]);
+
+  const selectTheme = (nextTheme: Theme) => {
+    setTheme(nextTheme);
+    localStorage.setItem("theme", nextTheme);
     window.dispatchEvent(new Event("nearfix:themechange"));
-  }, [theme]);
+    if (userId)
+      void updatePreferenceMutation.mutate({ userId, theme: nextTheme });
+  };
 
   const updatePreference = (key: keyof NotificationPreferences) => {
     setPreferences((current) => ({
@@ -76,8 +63,15 @@ export default function SettingsPage() {
   };
 
   const savePreferences = () => {
-    localStorage.setItem(preferenceStorageKey, JSON.stringify(preferences));
+    localStorage.setItem(`nearfix:notification-preferences:${userId ?? "guest"}`, JSON.stringify(preferences));
+    notifyNotificationPreferencesChanged();
     setSaved(true);
+  };
+
+  const selectLanguage = (nextLanguage: string) => {
+    setLanguage(nextLanguage);
+    if (userId)
+      void updatePreferenceMutation.mutate({ userId, language: nextLanguage });
   };
 
   return (
@@ -89,7 +83,7 @@ export default function SettingsPage() {
         description="Choose how NearFix looks and which updates you want to receive."
       />
 
-      <SettingthemeAppearance theme={theme} setTheme={setTheme} />
+      <SettingthemeAppearance theme={theme} setTheme={selectTheme} />
 
       <SettingNotificationAppearance
         updatePreference={updatePreference}
@@ -100,7 +94,7 @@ export default function SettingsPage() {
 
       <SettingLanguagePrefrences
         language={language}
-        setLanguage={setLanguage}
+        setLanguage={selectLanguage}
       />
     </section>
   );

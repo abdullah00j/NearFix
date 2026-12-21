@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -109,10 +108,7 @@ export default function BecomeProviderPage() {
   const [frontDocumentFile, setFrontDocumentFile] = useState<File | null>(null);
   const [backDocumentFile, setBackDocumentFile] = useState<File | null>(null);
   const [uploadTarget, setUploadTarget] = useState<UploadTarget | null>(null);
-  const [uploadErrorTarget, setUploadErrorTarget] =
-    useState<UploadTarget | null>(null);
   const [documentError, setDocumentError] = useState("");
-  const [saveError, setSaveError] = useState("");
   const [saved, setSaved] = useState(false);
   const [submittedLocally, setSubmittedLocally] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -124,7 +120,6 @@ export default function BecomeProviderPage() {
   const {
     uploadDocument,
     loading: imageLoading,
-    error: imageError,
   } = useUploadDocument();
 
   const { currentUser } = useCurrentUser();
@@ -137,17 +132,7 @@ export default function BecomeProviderPage() {
   const applicationStatusloading =
     !currentUser?.id || applicationStatusQuery.isLoading;
 
-  useEffect(() => {
-    if (!applicationStatusQuery.error) return;
-    toast.error(
-      applicationStatusQuery.error instanceof Error
-        ? applicationStatusQuery.error.message
-        : "Could not load your provider application status.",
-    );
-  }, [applicationStatusQuery.error]);
-
   const openProviderDashboard = async () => {
-    setSaveError("");
     try {
       const session = await getCurrentAuthSession(true);
       if (!session.groups.includes("PROVIDER")) {
@@ -161,7 +146,6 @@ export default function BecomeProviderPage() {
         error instanceof Error
           ? error.message
           : "Could not refresh your provider account session.";
-      setSaveError(message);
       toast.error(message);
     }
   };
@@ -212,14 +196,12 @@ export default function BecomeProviderPage() {
 
     setDocumentError("");
     setUploadTarget(target);
-    setUploadErrorTarget(null);
     try {
       const imageResponse = await uploadDocument(
         file,
         file.type.replace("/", "-"),
       );
       if (!imageResponse) {
-        setUploadErrorTarget(target);
         return;
       }
       onUploaded(file, imageResponse);
@@ -294,11 +276,10 @@ export default function BecomeProviderPage() {
       cnicDocumentBackSide: cnicDocumentBackSide ?? "",
     };
 
-    setSaveError("");
     try {
       localStorage.setItem(applicationStorageKey, JSON.stringify(application));
     } catch {
-      setSaveError(
+      toast.error(
         "Could not save the application draft in this browser. Check available storage and try again.",
       );
     }
@@ -321,12 +302,8 @@ export default function BecomeProviderPage() {
       setSaved(true);
       setSubmittedLocally(true);
       setStep(totalSteps);
-    } catch (error) {
-      setSaveError(
-        error instanceof Error
-          ? error.message
-          : "Unable to submit your provider application.",
-      );
+    } catch {
+      // MutationCache reports submission failures through a toast.
     }
   };
 
@@ -337,7 +314,6 @@ export default function BecomeProviderPage() {
         return;
       }
       if (!formRef.current?.reportValidity()) {
-        toast.error("testing toast design");
         return;
       }
       setStep((current) => Math.min(current + 1, totalSteps - 1));
@@ -348,7 +324,6 @@ export default function BecomeProviderPage() {
 
   const goBack = () => {
     setStep((current) => Math.max(current - 1, 1));
-    setSaveError("");
   };
 
   return (
@@ -374,14 +349,6 @@ export default function BecomeProviderPage() {
                 : navigate("/provider/dashboard")
             }
           />
-          {saveError && (
-            <p
-              className="mx-auto mt-4 max-w-lg text-sm text-primary"
-              role="alert"
-            >
-              {saveError}
-            </p>
-          )}
         </>
       ) : (
         <form
@@ -412,11 +379,6 @@ export default function BecomeProviderPage() {
               selfie={selfie}
               handleSelfie={handleSelfie}
               selfieUploading={uploadTarget === "selfie"}
-              selfieUploadError={
-                uploadErrorTarget === "selfie"
-                  ? (imageError?.message ?? null)
-                  : null
-              }
               serviceArea={serviceArea}
               setServiceArea={(value) => {
                 setServiceArea(value);
@@ -446,16 +408,6 @@ export default function BecomeProviderPage() {
               documentError={documentError}
               frontDocumentUploading={uploadTarget === "frontDocument"}
               backDocumentUploading={uploadTarget === "backDocument"}
-              frontDocumentUploadError={
-                uploadErrorTarget === "frontDocument"
-                  ? (imageError?.message ?? null)
-                  : null
-              }
-              backDocumentUploadError={
-                uploadErrorTarget === "backDocument"
-                  ? (imageError?.message ?? null)
-                  : null
-              }
               documentUploadDisabled={imageLoading}
               documentInputRef={documentInputRef}
               setSaved={setSaved}
@@ -476,11 +428,6 @@ export default function BecomeProviderPage() {
           {step === 3 && documentError && (
             <p className="text-sm text-primary" role="alert">
               {documentError}
-            </p>
-          )}
-          {saveError && (
-            <p className="text-sm text-primary" role="alert">
-              {saveError}
             </p>
           )}
         </form>

@@ -14,8 +14,6 @@ interface CnicVerficationProps {
   documentError: string | null;
   frontDocumentUploading: boolean;
   backDocumentUploading: boolean;
-  frontDocumentUploadError: string | null;
-  backDocumentUploadError: string | null;
   documentUploadDisabled: boolean;
   saved: boolean;
   setSaved: (saved: boolean) => void;
@@ -34,8 +32,6 @@ export default function CnicVerfication({
   documentError,
   frontDocumentUploading,
   backDocumentUploading,
-  frontDocumentUploadError,
-  backDocumentUploadError,
   documentUploadDisabled,
 
   setSaved,
@@ -144,11 +140,6 @@ export default function CnicVerfication({
                 Uploading front side...
               </p>
             )}
-            {frontDocumentUploadError && (
-              <p className="text-sm text-primary" role="alert">
-                {frontDocumentUploadError}
-              </p>
-            )}
 
             <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line bg-panel-soft/50 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
@@ -186,11 +177,6 @@ export default function CnicVerfication({
             {backDocumentUploading && (
               <p className="text-sm text-[var(--muted)]" role="status">
                 Uploading back side...
-              </p>
-            )}
-            {backDocumentUploadError && (
-              <p className="text-sm text-primary" role="alert">
-                {backDocumentUploadError}
               </p>
             )}
 

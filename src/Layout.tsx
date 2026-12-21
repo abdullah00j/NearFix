@@ -7,6 +7,7 @@ import AdminSidebar from "./testing/AdminSidebar";
 import { flags } from "./testing/flags";
 import { useState } from "react";
 import LiveCustomerToast from "./components/common/LiveCustomerToast";
+import LiveBookingAlert from "./components/common/LiveBookingAlert";
 
 function Layout({ children }: { children: React.ReactNode }) {
   const { isSidebarOpen } = useNavbarContext();
@@ -48,6 +49,9 @@ function Layout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       {role?.includes("ADMIN") && <LiveCustomerToast />}
+      {(role?.includes("CUSTOMER") || role?.includes("PROVIDER")) && (
+        <LiveBookingAlert />
+      )}
     </div>
   );
 }

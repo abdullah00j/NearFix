@@ -1,6 +1,5 @@
 "use client";
 
-import { TrendingUp } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
 import {
@@ -18,31 +17,45 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 
-export const description = "A simple area chart";
-
-const chartData = [
-  { month: "January", desktop: 186 },
-  { month: "February", desktop: 305 },
-  { month: "March", desktop: 237 },
-  { month: "April", desktop: 73 },
-  { month: "May", desktop: 209 },
-  { month: "June", desktop: 214 },
-];
-
 const chartConfig = {
-  desktop: {
-    label: "Desktop",
+  bookings: {
+    label: "Bookings",
     color: "var(--color-primary)",
   },
 } satisfies ChartConfig;
 
-export function AdminChart() {
+export function AdminChart({
+  bookings,
+}: {
+  bookings: { createdAt: string }[];
+}) {
+  const chartData = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - (5 - index));
+    const month = date.getMonth();
+    const year = date.getFullYear();
+    return {
+      month: new Intl.DateTimeFormat(undefined, { month: "long" }).format(date),
+      bookings: bookings.filter((booking) => {
+        const createdAt = new Date(booking.createdAt);
+        return (
+          createdAt.getMonth() === month && createdAt.getFullYear() === year
+        );
+      }).length,
+    };
+  });
+  const totalInPeriod = chartData.reduce(
+    (total, item) => total + item.bookings,
+    0,
+  );
+
   return (
     <Card className="border-line h-full w-full border bg-panel">
       <CardHeader>
-        <CardTitle>Area Chart</CardTitle>
+        <CardTitle>Bookings by month</CardTitle>
         <CardDescription>
-          Showing total visitors for the last 6 months
+          Booking records created during the last six months
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -72,11 +85,11 @@ export function AdminChart() {
               content={<ChartTooltipContent indicator="line" />}
             />
             <Area
-              dataKey="desktop"
+              dataKey="bookings"
               type="natural"
-              fill="var(--color-desktop)"
+              fill="var(--color-bookings)"
               fillOpacity={0.4}
-              stroke="var(--color-desktop)"
+              stroke="var(--color-bookings)"
             />
           </AreaChart>
         </ChartContainer>
@@ -85,11 +98,8 @@ export function AdminChart() {
       <CardFooter>
         <div className="flex w-full items-start gap-2 text-sm">
           <div className="grid gap-2">
-            <div className="flex items-center gap-2 leading-none font-medium">
-              Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
-            </div>
             <div className="flex items-center gap-2 leading-none text-muted-foreground">
-              January - June 2024
+              {totalInPeriod.toLocaleString()} bookings in this period
             </div>
           </div>
         </div>

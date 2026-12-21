@@ -1,5 +1,5 @@
 import { AdminChart } from "@/components/common/AdminChart";
-import { ErrorState, RefreshButton } from "@/components/Pages/ADMIN/Shared";
+import { RefreshButton } from "@/components/Pages/ADMIN/Shared";
 import AdminPageHeader from "@/components/Pages/ADMIN/Shared/AdminPageHeader";
 import AdminOverviewSkeleton from "./AdminSkeleton/AdminOverviewSkeleton";
 import AdminDashboardCards from "@/components/Pages/ADMIN/Dashboard/AdminDashboardCards";
@@ -7,7 +7,7 @@ import AdminDashboardRecentBooking from "@/components/Pages/ADMIN/Dashboard/Admi
 import { useAdmin } from "@/context/AdminContext";
 
 export default function AdminDashboard() {
-  const { data, loading, error, refresh } = useAdmin();
+  const { data, loading, refresh } = useAdmin();
   const bookings = [...(data?.bookings ?? [])]
     .filter(
       (
@@ -31,14 +31,13 @@ export default function AdminDashboard() {
         }
       />
 
-      {error && <ErrorState message={error} />}
       {loading && !data ? (
         <AdminOverviewSkeleton />
       ) : (
         <>
           <AdminDashboardCards data={data} />
           <div className="h-[360px]">
-            <AdminChart />
+            <AdminChart bookings={data?.bookings ?? []} />
           </div>
           <AdminDashboardRecentBooking bookings={bookings} />
         </>

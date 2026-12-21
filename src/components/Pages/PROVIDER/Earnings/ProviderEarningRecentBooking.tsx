@@ -1,9 +1,11 @@
 import { formatCurrency, formatProviderDate } from "@/lib/utilFunctions";
 import { CircleDollarSign, Info } from "lucide-react";
+import Loader from "@/components/common/Loader";
 
 type ProviderDashboardRecentBookingBooking = {
   id: string;
   providerServiceId: string;
+  agreedPrice?: number | null;
   completedAt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -21,7 +23,7 @@ type ProviderDashboardRecentBookingProps = {
   hasData: boolean;
   recentCompleted: ProviderDashboardRecentBookingBooking[];
   serviceById: Map<string, ProviderDashboardRecentBookingService>;
-  amountForBooking: (providerServiceId: string) => number;
+  amountForBooking: (booking: { providerServiceId: string; agreedPrice?: number | null }) => number;
 };
 
 function bookingDate(booking: ProviderDashboardRecentBookingBooking) {
@@ -51,9 +53,7 @@ function ProviderEarningRecentBooking({
         </span>
       </div>
       {loading && !hasData ? (
-        <div className="py-14 text-center text-sm text-[var(--muted)]">
-          Loading earnings…
-        </div>
+        <Loader label="Loading earnings..." />
       ) : recentCompleted.length ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
@@ -83,7 +83,7 @@ function ProviderEarningRecentBooking({
                     </td>
                     <td className="px-5 py-3.5 text-right font-semibold">
                       {formatCurrency(
-                        amountForBooking(booking.providerServiceId),
+                        amountForBooking(booking),
                       )}
                     </td>
                   </tr>

@@ -10,7 +10,6 @@ interface BasicDetailProps {
   selfie: File | null;
   handleSelfie: (event: React.ChangeEvent<HTMLInputElement>) => void;
   selfieUploading: boolean;
-  selfieUploadError: string | null;
 }
 export default function BasicDetail({
   businessName,
@@ -21,7 +20,6 @@ export default function BasicDetail({
   selfie,
   handleSelfie,
   selfieUploading,
-  selfieUploadError,
 }: BasicDetailProps) {
   const documentInputRef = useRef<HTMLInputElement | null>(null);
   return (
@@ -105,11 +103,6 @@ export default function BasicDetail({
           {selfieUploading && (
             <p className="text-sm text-[var(--muted)]" role="status">
               Uploading selfie...
-            </p>
-          )}
-          {selfieUploadError && (
-            <p className="text-sm text-primary" role="alert">
-              {selfieUploadError}
             </p>
           )}
         </div>

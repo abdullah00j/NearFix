@@ -2,7 +2,6 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Plus, Search } from "lucide-react";
 import {
   DataTable,
-  ErrorState,
   Panel,
   RefreshButton,
   StatusBadge,
@@ -17,13 +16,12 @@ import {
 } from "@/data/ADMIN/AdminMutation";
 
 export default function CategoryManagement() {
-  const { data, loading, error, refresh } = useAdmin();
+  const { data, loading, refresh } = useAdmin();
   const categories = data?.categories ?? null;
   const [name, setName] = useState("");
   const [search, setSearch] = useState("");
   const createCategoryMutation = useCreateAdminCategory();
   const updateCategoryMutation = useUpdateAdminCategory();
-  const [actionError, setActionError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -37,29 +35,19 @@ export default function CategoryManagement() {
     const trimmedName = name.trim();
     if (!trimmedName) return;
 
-    setActionError(null);
     try {
       await createCategoryMutation.mutateAsync(trimmedName);
       setName("");
-    } catch (mutationError) {
-      setActionError(
-        mutationError instanceof Error
-          ? mutationError.message
-          : "Unable to create this category.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     }
   };
 
   const toggleCategory = async (id: string, isActive: boolean) => {
-    setActionError(null);
     try {
       await updateCategoryMutation.mutateAsync({ id, isActive: !isActive });
-    } catch (mutationError) {
-      setActionError(
-        mutationError instanceof Error
-          ? mutationError.message
-          : "Unable to update this category.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     }
   };
 
@@ -72,12 +60,6 @@ export default function CategoryManagement() {
           <RefreshButton onClick={() => void refresh()} loading={loading} />
         }
       />
-
-      {(error || actionError) && (
-        <ErrorState
-          message={actionError ?? error ?? "An unexpected error occurred."}
-        />
-      )}
 
       <Panel title="Add a category">
         <form

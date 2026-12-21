@@ -1,22 +1,22 @@
 import { Heart } from "lucide-react";
 import ProviderCard from "../../../common/ProviderCard";
-
-type FavouriteProvider = {
-  id: string;
-  name: string;
-  service: string;
-  description: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  startingPrice: number;
-  initials: string;
-};
+import type { CustomerFavourite } from "@/data/CUSTOMER/CustomerServices";
 
 interface FavListingProps {
-  filteredFavourites: FavouriteProvider[];
-  favourites: FavouriteProvider[];
+  filteredFavourites: CustomerFavourite[];
+  favourites: CustomerFavourite[];
   onRemoveFavourite: (id: string) => void;
+}
+
+function getInitials(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join("") || "NF"
+  );
 }
 
 export default function FavListing({
@@ -44,28 +44,36 @@ export default function FavListing({
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filteredFavourites.map((provider) => (
-            <div key={provider.id} className="relative">
+          {filteredFavourites.map((favourite) => {
+            const name =
+              favourite.provider?.businessName || "NearFix provider";
+
+            return (
               <ProviderCard
-                id={provider.id}
-                name={provider.name}
-                description={provider.description}
-                location={provider.location}
-                rating={provider.rating}
-                reviewCount={provider.reviewCount}
-                startingPrice={provider.startingPrice}
-                initials={provider.initials}
+                key={favourite.id}
+                id={favourite.provider?.id ?? favourite.providerId}
+                listingId={favourite.id}
+                name={name}
+                category={favourite.category}
+                description={favourite.description}
+                location={
+                  favourite.provider?.serviceArea ||
+                  "Service area not provided"
+                }
+                startingPrice={favourite.price}
+                verified={
+                  favourite.provider?.verificationStatus === "APPROVED"
+                }
+                available={
+                  favourite.provider?.availabilityStatus === "ONLINE"
+                }
+                initials={getInitials(name)}
+                image={favourite.imageUrl}
+                liked
+                onLikeToggle={() => onRemoveFavourite(favourite.id)}
               />
-              <button
-                type="button"
-                onClick={() => onRemoveFavourite(provider.id)}
-                aria-label={`Remove ${provider.name} from favourites`}
-                className="absolute right-4 top-4 rounded-full bg-[var(--panel)] p-2 text-primary shadow-sm hover:bg-panel-soft"
-              >
-                <Heart size={17} fill="currentColor" />
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </>

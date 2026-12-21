@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import {
   DataTable,
-  ErrorState,
   Panel,
   RefreshButton,
   StatCard,
@@ -17,12 +16,11 @@ import { useUpdateAdminUserStatus } from "@/data/ADMIN/AdminMutation";
 type AccountStatus = "ACTIVE" | "WARNED" | "SUSPENDED";
 
 export default function ProviderManagement() {
-  const { data, loading, error, refresh } = useAdmin();
+  const { data, loading, refresh } = useAdmin();
   const updateUserStatus = useUpdateAdminUserStatus();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
 
   const usersById = useMemo(
     () => new Map((data?.users ?? []).map((user) => [user.id, user])),
@@ -64,18 +62,13 @@ export default function ProviderManagement() {
 
   const updateAccountStatus = async (userId: string, status: AccountStatus) => {
     setSavingId(userId);
-    setActionError(null);
     try {
       await updateUserStatus.mutateAsync({
         id: userId,
         status,
       });
-    } catch (updateError) {
-      setActionError(
-        updateError instanceof Error
-          ? updateError.message
-          : "Unable to update this provider.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     } finally {
       setSavingId(null);
     }
@@ -98,12 +91,6 @@ export default function ProviderManagement() {
           <RefreshButton onClick={() => void refresh()} loading={loading} />
         }
       />
-
-      {(error || actionError) && (
-        <ErrorState
-          message={actionError ?? error ?? "An unexpected error occurred."}
-        />
-      )}
 
       {loading && !data ? (
         <AdminTableSkeleton columns={6} />

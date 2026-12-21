@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import {
   DataTable,
-  ErrorState,
   Panel,
   RefreshButton,
   StatusBadge,
@@ -16,11 +15,10 @@ import { useUpdateAdminUserStatus } from "@/data/ADMIN/AdminMutation";
 type UserStatus = "ACTIVE" | "WARNED" | "SUSPENDED";
 
 export default function CustomerManagement() {
-  const { data, loading, error, refresh } = useAdmin();
+  const { data, loading, refresh } = useAdmin();
   const updateUserStatus = useUpdateAdminUserStatus();
   const customers = data?.users ?? null;
   const [search, setSearch] = useState("");
-  const [actionError, setActionError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
@@ -40,18 +38,13 @@ export default function CustomerManagement() {
 
   const updateStatus = async (id: string, status: UserStatus) => {
     setSavingId(id);
-    setActionError(null);
     try {
       await updateUserStatus.mutateAsync({
         id,
         status,
       });
-    } catch (mutationError) {
-      setActionError(
-        mutationError instanceof Error
-          ? mutationError.message
-          : "Unable to update this customer.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     } finally {
       setSavingId(null);
     }
@@ -66,12 +59,6 @@ export default function CustomerManagement() {
           <RefreshButton onClick={() => void refresh()} loading={loading} />
         }
       />
-
-      {(error || actionError) && (
-        <ErrorState
-          message={actionError ?? error ?? "An unexpected error occurred."}
-        />
-      )}
 
       <Panel
         title={`Customers (${customers?.length ?? 0})`}

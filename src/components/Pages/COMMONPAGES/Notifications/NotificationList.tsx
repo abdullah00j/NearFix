@@ -1,14 +1,16 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useMemo, useState } from "react";
 import {
   Bell,
   CalendarCheck,
   Check,
   CircleDollarSign,
+  CircleUserRound,
   MessageSquareText,
   Star,
   Trash2,
 } from "lucide-react";
-import { type NotificationItem } from "./notificationData";
+import { Link } from "react-router-dom";
+import type { NotificationItem } from "@/data/NOTIFICATION/NotificationServices";
 type NotificationFilter = "All" | "Unread";
 
 type NotificationType = NotificationItem["type"];
@@ -21,13 +23,16 @@ const notificationStyles: Record<
   message: { icon: MessageSquareText, label: "Message" },
   payment: { icon: CircleDollarSign, label: "Payment" },
   review: { icon: Star, label: "Review" },
+  account: { icon: CircleUserRound, label: "Account" },
 };
 export default function NotificationList({
   notifications,
-  setNotifications,
+  onMarkRead,
+  onDismiss,
 }: {
   notifications: NotificationItem[];
-  setNotifications: Dispatch<SetStateAction<NotificationItem[]>>;
+  onMarkRead: (id: string) => void;
+  onDismiss: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<NotificationFilter>("All");
 
@@ -40,21 +45,6 @@ export default function NotificationList({
     [filter, notifications],
   );
 
-  const markAsRead = (id: string) => {
-    setNotifications((current) =>
-      current.map((notification) =>
-        notification.id === id
-          ? { ...notification, unread: false }
-          : notification,
-      ),
-    );
-  };
-
-  const dismissNotification = (id: string) => {
-    setNotifications((current) =>
-      current.filter((notification) => notification.id !== id),
-    );
-  };
   return (
     <>
       <div className="flex items-center justify-between border-b border-line">
@@ -127,20 +117,31 @@ export default function NotificationList({
                         />
                       )}
                     </div>
-                    <p className="mt-1 text-sm leading-5 text-[var(--muted)]">
-                      {notification.description}
-                    </p>
+                    {notification.actionUrl ? (
+                      <Link
+                        to={notification.actionUrl}
+                        className="mt-1 block text-sm leading-5 text-[var(--muted)] hover:text-primary"
+                      >
+                        {notification.description}
+                      </Link>
+                    ) : (
+                      <p className="mt-1 text-sm leading-5 text-[var(--muted)]">
+                        {notification.description}
+                      </p>
+                    )}
                     <div className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
                       <span>{label}</span>
                       <span aria-hidden="true">·</span>
-                      <time>{notification.time}</time>
+                      <time dateTime={notification.time}>
+                        {new Date(notification.time).toLocaleString()}
+                      </time>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-start gap-1">
                     {notification.unread && (
                       <button
                         type="button"
-                        onClick={() => markAsRead(notification.id)}
+                        onClick={() => onMarkRead(notification.id)}
                         aria-label={`Mark ${notification.title} as read`}
                         title="Mark as read"
                         className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-panel-soft hover:text-primary"
@@ -150,7 +151,7 @@ export default function NotificationList({
                     )}
                     <button
                       type="button"
-                      onClick={() => dismissNotification(notification.id)}
+                      onClick={() => onDismiss(notification.id)}
                       aria-label={`Dismiss ${notification.title}`}
                       title="Dismiss"
                       className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-panel-soft hover:text-primary"

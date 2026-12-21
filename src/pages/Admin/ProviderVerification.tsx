@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, Search } from "lucide-react";
 import {
   DataTable,
-  ErrorState,
   Panel,
   RefreshButton,
   StatusBadge,
@@ -18,14 +17,13 @@ import { useLiveAdminProviderApplications } from "@/data/ADMIN/AdminQueries";
 type VerificationStatus = "APPROVED" | "REJECTED";
 
 export default function ProviderVerification() {
-  const { data, loading, error, refresh } = useAdmin();
+  const { data, loading, refresh } = useAdmin();
   const liveApplicationsQuery = useLiveAdminProviderApplications(
     data?.users ?? [],
   );
   const reviewApplicationMutation = useReviewProviderApplication();
 
   const [search, setSearch] = useState("");
-  const [actionError, setActionError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(
     null,
@@ -68,18 +66,13 @@ export default function ProviderVerification() {
     verificationStatus: VerificationStatus,
   ) => {
     setSavingId(id);
-    setActionError(null);
     try {
       await reviewApplicationMutation.mutateAsync({
         applicationId: id,
         applicationStatus: verificationStatus,
       });
-    } catch (mutationError) {
-      setActionError(
-        mutationError instanceof Error
-          ? mutationError.message
-          : "Unable to update provider verification.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     } finally {
       setSavingId(null);
     }
@@ -109,12 +102,6 @@ export default function ProviderVerification() {
         </div>
       ) : (
         <>
-          {(error || actionError) && (
-            <ErrorState
-              message={actionError ?? error ?? "An unexpected error occurred."}
-            />
-          )}
-
           <Panel
             title={`Provider applications (${providerApplications.length})`}
             action={

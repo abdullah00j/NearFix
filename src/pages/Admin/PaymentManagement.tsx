@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import {
   DataTable,
-  ErrorState,
   Panel,
   RefreshButton,
   StatCard,
@@ -16,11 +15,12 @@ import { useAdmin } from "@/context/AdminContext";
 const currency = (amount: number) =>
   new Intl.NumberFormat(undefined, {
     style: "currency",
-    currency: "USD",
+    currency: "PKR",
+    maximumFractionDigits: 0,
   }).format(amount);
 
 export default function PaymentManagement() {
-  const { data, loading, error, refresh } = useAdmin();
+  const { data, loading, refresh } = useAdmin();
   const [search, setSearch] = useState("");
 
   const serviceById = useMemo(
@@ -64,7 +64,7 @@ export default function PaymentManagement() {
     data?.bookings.filter((booking) => booking.status === "COMPLETED") ?? [];
   const estimatedCompletedTotal = completedBookings.reduce(
     (total, booking) =>
-      total + (serviceById.get(booking.providerServiceId)?.price ?? 0),
+      total + (booking.agreedPrice ?? serviceById.get(booking.providerServiceId)?.price ?? 0),
     0,
   );
 
@@ -72,13 +72,12 @@ export default function PaymentManagement() {
     <section className="mx-auto max-w-[1280px] space-y-6 px-1 py-2 text-[var(--text)] md:px-2">
       <AdminPageHeader
         title="Payments"
-        description="Booking-based payment overview. The current data model does not store payment transactions, so amounts below are service-price estimates."
+        description="Booking-based fare overview. NearFix does not yet store payment transactions or record transfers, so these amounts represent agreed booking fares."
         action={
           <RefreshButton onClick={() => void refresh()} loading={loading} />
         }
       />
 
-      {error && <ErrorState message={error} />}
       {loading && !data ? (
         <AdminOverviewSkeleton cards={3} showChart={false} />
       ) : (
@@ -90,18 +89,18 @@ export default function PaymentManagement() {
               detail="Based on booking status"
             />
             <StatCard
-              label="Estimated completed value"
+              label="Completed booking fares"
               value={currency(estimatedCompletedTotal)}
-              detail="Sum of current listed service prices"
+              detail="Sum of booking fares agreed with providers"
             />
             <StatCard
               label="Bookings with a price"
               value={
                 data?.bookings.filter((booking) =>
-                  serviceById.has(booking.providerServiceId),
+                  Number.isFinite(booking.agreedPrice),
                 ).length ?? 0
               }
-              detail="Price comes from the linked service listing"
+              detail="Fare saved on the booking record"
             />
           </div>
 
@@ -126,7 +125,7 @@ export default function PaymentManagement() {
                 "Service",
                 "Customer",
                 "Provider",
-                "Estimated amount",
+                "Agreed fare",
                 "Status",
                 "Created",
               ]}
@@ -150,7 +149,11 @@ export default function PaymentManagement() {
                       {provider?.businessName ?? booking.providerId}
                     </td>
                     <td className="px-4 py-3 font-medium">
-                      {service ? currency(service.price) : "Unavailable"}
+                      {Number.isFinite(booking.agreedPrice)
+                        ? currency(booking.agreedPrice)
+                        : service
+                          ? currency(service.price)
+                          : "Unavailable"}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={booking.status ?? "PENDING"} />

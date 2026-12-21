@@ -8,14 +8,67 @@ type GeneratedSubscription<InputType, OutputType> = string & {
   __generatedSubscriptionOutput: OutputType;
 };
 
+export const onCreateAdminAuditLog = /* GraphQL */ `subscription OnCreateAdminAuditLog(
+  $filter: ModelSubscriptionAdminAuditLogFilterInput
+) {
+  onCreateAdminAuditLog(filter: $filter) {
+    action
+    actorId
+    actorName
+    createdAt
+    entityId
+    entityName
+    entityType
+    id
+    ipAddress
+    metadata
+    newValues
+    oldValues
+    updatedAt
+    userAgent
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnCreateAdminAuditLogSubscriptionVariables,
+  APITypes.OnCreateAdminAuditLogSubscription
+>;
+export const onCreateAdminContent = /* GraphQL */ `subscription OnCreateAdminContent(
+  $filter: ModelSubscriptionAdminContentFilterInput
+) {
+  onCreateAdminContent(filter: $filter) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    scheduledAt
+    status
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnCreateAdminContentSubscriptionVariables,
+  APITypes.OnCreateAdminContentSubscription
+>;
 export const onCreateBooking = /* GraphQL */ `subscription OnCreateBooking(
   $filter: ModelSubscriptionBookingFilterInput
-  $providerId: String
+  $providerUserId: String
+  $userId: String
 ) {
-  onCreateBooking(filter: $filter, providerId: $providerId) {
+  onCreateBooking(
+    filter: $filter
+    providerUserId: $providerUserId
+    userId: $userId
+  ) {
+    agreedPrice
     arrivedAt
     canceledBy
     canceledReason
+    changeStatus
     completedAt
     coordinates
     createdAt
@@ -23,6 +76,10 @@ export const onCreateBooking = /* GraphQL */ `subscription OnCreateBooking(
     id
     location
     photos
+    proposalNote
+    proposedLocation
+    proposedPrice
+    proposedScheduledAt
     provider {
       CNICBackSide
       CNICFrontSide
@@ -44,15 +101,18 @@ export const onCreateBooking = /* GraphQL */ `subscription OnCreateBooking(
     }
     providerId
     providerServiceId
+    providerUserId
     scheduledAt
     startedAt
     status
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -60,6 +120,7 @@ export const onCreateBooking = /* GraphQL */ `subscription OnCreateBooking(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -71,8 +132,31 @@ export const onCreateBooking = /* GraphQL */ `subscription OnCreateBooking(
   APITypes.OnCreateBookingSubscriptionVariables,
   APITypes.OnCreateBookingSubscription
 >;
-export const onCreateCategory =
-  /* GraphQL */ `subscription OnCreateCategory($filter: ModelSubscriptionCategoryFilterInput) {
+export const onCreateBookingMessage = /* GraphQL */ `subscription OnCreateBookingMessage(
+  $filter: ModelSubscriptionBookingMessageFilterInput
+  $recipientId: String
+  $senderId: String
+) {
+  onCreateBookingMessage(
+    filter: $filter
+    recipientId: $recipientId
+    senderId: $senderId
+  ) {
+    bookingId
+    createdAt
+    id
+    message
+    recipientId
+    senderId
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnCreateBookingMessageSubscriptionVariables,
+  APITypes.OnCreateBookingMessageSubscription
+>;
+export const onCreateCategory = /* GraphQL */ `subscription OnCreateCategory($filter: ModelSubscriptionCategoryFilterInput) {
   onCreateCategory(filter: $filter) {
     createdAt
     id
@@ -83,9 +167,27 @@ export const onCreateCategory =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnCreateCategorySubscriptionVariables,
-    APITypes.OnCreateCategorySubscription
-  >;
+  APITypes.OnCreateCategorySubscriptionVariables,
+  APITypes.OnCreateCategorySubscription
+>;
+export const onCreateCoupon = /* GraphQL */ `subscription OnCreateCoupon($filter: ModelSubscriptionCouponFilterInput) {
+  onCreateCoupon(filter: $filter) {
+    code
+    createdAt
+    endsAt
+    id
+    isActive
+    maxRedemptions
+    percentOff
+    startsAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnCreateCouponSubscriptionVariables,
+  APITypes.OnCreateCouponSubscription
+>;
 export const onCreateFavourite = /* GraphQL */ `subscription OnCreateFavourite(
   $filter: ModelSubscriptionFavouriteFilterInput
   $owner: String
@@ -94,13 +196,15 @@ export const onCreateFavourite = /* GraphQL */ `subscription OnCreateFavourite(
     createdAt
     id
     owner
-    providerId
+    providerService
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -108,6 +212,7 @@ export const onCreateFavourite = /* GraphQL */ `subscription OnCreateFavourite(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -119,8 +224,7 @@ export const onCreateFavourite = /* GraphQL */ `subscription OnCreateFavourite(
   APITypes.OnCreateFavouriteSubscriptionVariables,
   APITypes.OnCreateFavouriteSubscription
 >;
-export const onCreateNearFixProvider =
-  /* GraphQL */ `subscription OnCreateNearFixProvider(
+export const onCreateNearFixProvider = /* GraphQL */ `subscription OnCreateNearFixProvider(
   $filter: ModelSubscriptionNearFixProviderFilterInput
   $owner: String
 ) {
@@ -152,10 +256,12 @@ export const onCreateNearFixProvider =
     }
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -163,6 +269,7 @@ export const onCreateNearFixProvider =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -172,15 +279,15 @@ export const onCreateNearFixProvider =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnCreateNearFixProviderSubscriptionVariables,
-    APITypes.OnCreateNearFixProviderSubscription
-  >;
-export const onCreateNearFixUser =
-  /* GraphQL */ `subscription OnCreateNearFixUser(
+  APITypes.OnCreateNearFixProviderSubscriptionVariables,
+  APITypes.OnCreateNearFixProviderSubscription
+>;
+export const onCreateNearFixUser = /* GraphQL */ `subscription OnCreateNearFixUser(
   $filter: ModelSubscriptionNearFixUserFilterInput
   $owner: String
 ) {
   onCreateNearFixUser(filter: $filter, owner: $owner) {
+    activeRole
     bookings {
       nextToken
       __typename
@@ -193,6 +300,7 @@ export const onCreateNearFixUser =
     }
     id
     isPhoneVerified
+    language
     location
     name
     notifications {
@@ -247,6 +355,7 @@ export const onCreateNearFixUser =
       nextToken
       __typename
     }
+    theme
     updatedAt
     warnings {
       nextToken
@@ -256,28 +365,28 @@ export const onCreateNearFixUser =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnCreateNearFixUserSubscriptionVariables,
-    APITypes.OnCreateNearFixUserSubscription
-  >;
-export const onCreateNotification =
-  /* GraphQL */ `subscription OnCreateNotification(
+  APITypes.OnCreateNearFixUserSubscriptionVariables,
+  APITypes.OnCreateNearFixUserSubscription
+>;
+export const onCreateNotification = /* GraphQL */ `subscription OnCreateNotification(
   $filter: ModelSubscriptionNotificationFilterInput
-  $owner: String
+  $userId: String
 ) {
-  onCreateNotification(filter: $filter, owner: $owner) {
+  onCreateNotification(filter: $filter, userId: $userId) {
     createdAt
     description
     id
     isRead
-    owner
     providerId
     title
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -285,6 +394,7 @@ export const onCreateNotification =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -293,15 +403,15 @@ export const onCreateNotification =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnCreateNotificationSubscriptionVariables,
-    APITypes.OnCreateNotificationSubscription
-  >;
-export const onCreateProviderApplication =
-  /* GraphQL */ `subscription OnCreateProviderApplication(
+  APITypes.OnCreateNotificationSubscriptionVariables,
+  APITypes.OnCreateNotificationSubscription
+>;
+export const onCreateProviderApplication = /* GraphQL */ `subscription OnCreateProviderApplication(
   $filter: ModelSubscriptionProviderApplicationFilterInput
   $owner: String
+  $userId: String
 ) {
-  onCreateProviderApplication(filter: $filter, owner: $owner) {
+  onCreateProviderApplication(filter: $filter, owner: $owner, userId: $userId) {
     CNICBackSide
     CNICFrontSide
     CNICNAME
@@ -316,10 +426,12 @@ export const onCreateProviderApplication =
     updatedAt
     userId
     users {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -327,6 +439,7 @@ export const onCreateProviderApplication =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -334,15 +447,15 @@ export const onCreateProviderApplication =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnCreateProviderApplicationSubscriptionVariables,
-    APITypes.OnCreateProviderApplicationSubscription
-  >;
-export const onCreateProviderService =
-  /* GraphQL */ `subscription OnCreateProviderService(
+  APITypes.OnCreateProviderApplicationSubscriptionVariables,
+  APITypes.OnCreateProviderApplicationSubscription
+>;
+export const onCreateProviderService = /* GraphQL */ `subscription OnCreateProviderService(
   $filter: ModelSubscriptionProviderServiceFilterInput
   $owner: String
 ) {
   onCreateProviderService(filter: $filter, owner: $owner) {
+    ProductImages
     category
     createdAt
     description
@@ -350,6 +463,7 @@ export const onCreateProviderService =
     isActive
     owner
     price
+    pricingType
     provider {
       CNICBackSide
       CNICFrontSide
@@ -375,9 +489,30 @@ export const onCreateProviderService =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnCreateProviderServiceSubscriptionVariables,
-    APITypes.OnCreateProviderServiceSubscription
-  >;
+  APITypes.OnCreateProviderServiceSubscriptionVariables,
+  APITypes.OnCreateProviderServiceSubscription
+>;
+export const onCreatePublishedContent = /* GraphQL */ `subscription OnCreatePublishedContent(
+  $filter: ModelSubscriptionPublishedContentFilterInput
+) {
+  onCreatePublishedContent(filter: $filter) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    publishedAt
+    sourceId
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnCreatePublishedContentSubscriptionVariables,
+  APITypes.OnCreatePublishedContentSubscription
+>;
 export const onCreateReviews = /* GraphQL */ `subscription OnCreateReviews(
   $filter: ModelSubscriptionReviewsFilterInput
   $reviewerId: String
@@ -412,10 +547,12 @@ export const onCreateReviews = /* GraphQL */ `subscription OnCreateReviews(
     type
     updatedAt
     userReview {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -423,6 +560,7 @@ export const onCreateReviews = /* GraphQL */ `subscription OnCreateReviews(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -451,10 +589,12 @@ export const onCreateSupport = /* GraphQL */ `subscription OnCreateSupport(
     submitterRole
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -462,6 +602,7 @@ export const onCreateSupport = /* GraphQL */ `subscription OnCreateSupport(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -473,8 +614,7 @@ export const onCreateSupport = /* GraphQL */ `subscription OnCreateSupport(
   APITypes.OnCreateSupportSubscriptionVariables,
   APITypes.OnCreateSupportSubscription
 >;
-export const onCreateWarning =
-  /* GraphQL */ `subscription OnCreateWarning($filter: ModelSubscriptionWarningFilterInput) {
+export const onCreateWarning = /* GraphQL */ `subscription OnCreateWarning($filter: ModelSubscriptionWarningFilterInput) {
   onCreateWarning(filter: $filter) {
     createdAt
     id
@@ -484,10 +624,12 @@ export const onCreateWarning =
     supportId
     updatedAt
     userWarnngs {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -495,6 +637,7 @@ export const onCreateWarning =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -502,17 +645,70 @@ export const onCreateWarning =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnCreateWarningSubscriptionVariables,
-    APITypes.OnCreateWarningSubscription
-  >;
+  APITypes.OnCreateWarningSubscriptionVariables,
+  APITypes.OnCreateWarningSubscription
+>;
+export const onDeleteAdminAuditLog = /* GraphQL */ `subscription OnDeleteAdminAuditLog(
+  $filter: ModelSubscriptionAdminAuditLogFilterInput
+) {
+  onDeleteAdminAuditLog(filter: $filter) {
+    action
+    actorId
+    actorName
+    createdAt
+    entityId
+    entityName
+    entityType
+    id
+    ipAddress
+    metadata
+    newValues
+    oldValues
+    updatedAt
+    userAgent
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnDeleteAdminAuditLogSubscriptionVariables,
+  APITypes.OnDeleteAdminAuditLogSubscription
+>;
+export const onDeleteAdminContent = /* GraphQL */ `subscription OnDeleteAdminContent(
+  $filter: ModelSubscriptionAdminContentFilterInput
+) {
+  onDeleteAdminContent(filter: $filter) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    scheduledAt
+    status
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnDeleteAdminContentSubscriptionVariables,
+  APITypes.OnDeleteAdminContentSubscription
+>;
 export const onDeleteBooking = /* GraphQL */ `subscription OnDeleteBooking(
   $filter: ModelSubscriptionBookingFilterInput
-  $providerId: String
+  $providerUserId: String
+  $userId: String
 ) {
-  onDeleteBooking(filter: $filter, providerId: $providerId) {
+  onDeleteBooking(
+    filter: $filter
+    providerUserId: $providerUserId
+    userId: $userId
+  ) {
+    agreedPrice
     arrivedAt
     canceledBy
     canceledReason
+    changeStatus
     completedAt
     coordinates
     createdAt
@@ -520,6 +716,10 @@ export const onDeleteBooking = /* GraphQL */ `subscription OnDeleteBooking(
     id
     location
     photos
+    proposalNote
+    proposedLocation
+    proposedPrice
+    proposedScheduledAt
     provider {
       CNICBackSide
       CNICFrontSide
@@ -541,15 +741,18 @@ export const onDeleteBooking = /* GraphQL */ `subscription OnDeleteBooking(
     }
     providerId
     providerServiceId
+    providerUserId
     scheduledAt
     startedAt
     status
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -557,6 +760,7 @@ export const onDeleteBooking = /* GraphQL */ `subscription OnDeleteBooking(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -568,8 +772,31 @@ export const onDeleteBooking = /* GraphQL */ `subscription OnDeleteBooking(
   APITypes.OnDeleteBookingSubscriptionVariables,
   APITypes.OnDeleteBookingSubscription
 >;
-export const onDeleteCategory =
-  /* GraphQL */ `subscription OnDeleteCategory($filter: ModelSubscriptionCategoryFilterInput) {
+export const onDeleteBookingMessage = /* GraphQL */ `subscription OnDeleteBookingMessage(
+  $filter: ModelSubscriptionBookingMessageFilterInput
+  $recipientId: String
+  $senderId: String
+) {
+  onDeleteBookingMessage(
+    filter: $filter
+    recipientId: $recipientId
+    senderId: $senderId
+  ) {
+    bookingId
+    createdAt
+    id
+    message
+    recipientId
+    senderId
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnDeleteBookingMessageSubscriptionVariables,
+  APITypes.OnDeleteBookingMessageSubscription
+>;
+export const onDeleteCategory = /* GraphQL */ `subscription OnDeleteCategory($filter: ModelSubscriptionCategoryFilterInput) {
   onDeleteCategory(filter: $filter) {
     createdAt
     id
@@ -580,9 +807,27 @@ export const onDeleteCategory =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnDeleteCategorySubscriptionVariables,
-    APITypes.OnDeleteCategorySubscription
-  >;
+  APITypes.OnDeleteCategorySubscriptionVariables,
+  APITypes.OnDeleteCategorySubscription
+>;
+export const onDeleteCoupon = /* GraphQL */ `subscription OnDeleteCoupon($filter: ModelSubscriptionCouponFilterInput) {
+  onDeleteCoupon(filter: $filter) {
+    code
+    createdAt
+    endsAt
+    id
+    isActive
+    maxRedemptions
+    percentOff
+    startsAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnDeleteCouponSubscriptionVariables,
+  APITypes.OnDeleteCouponSubscription
+>;
 export const onDeleteFavourite = /* GraphQL */ `subscription OnDeleteFavourite(
   $filter: ModelSubscriptionFavouriteFilterInput
   $owner: String
@@ -591,13 +836,15 @@ export const onDeleteFavourite = /* GraphQL */ `subscription OnDeleteFavourite(
     createdAt
     id
     owner
-    providerId
+    providerService
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -605,6 +852,7 @@ export const onDeleteFavourite = /* GraphQL */ `subscription OnDeleteFavourite(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -616,8 +864,7 @@ export const onDeleteFavourite = /* GraphQL */ `subscription OnDeleteFavourite(
   APITypes.OnDeleteFavouriteSubscriptionVariables,
   APITypes.OnDeleteFavouriteSubscription
 >;
-export const onDeleteNearFixProvider =
-  /* GraphQL */ `subscription OnDeleteNearFixProvider(
+export const onDeleteNearFixProvider = /* GraphQL */ `subscription OnDeleteNearFixProvider(
   $filter: ModelSubscriptionNearFixProviderFilterInput
   $owner: String
 ) {
@@ -649,10 +896,12 @@ export const onDeleteNearFixProvider =
     }
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -660,6 +909,7 @@ export const onDeleteNearFixProvider =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -669,15 +919,15 @@ export const onDeleteNearFixProvider =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnDeleteNearFixProviderSubscriptionVariables,
-    APITypes.OnDeleteNearFixProviderSubscription
-  >;
-export const onDeleteNearFixUser =
-  /* GraphQL */ `subscription OnDeleteNearFixUser(
+  APITypes.OnDeleteNearFixProviderSubscriptionVariables,
+  APITypes.OnDeleteNearFixProviderSubscription
+>;
+export const onDeleteNearFixUser = /* GraphQL */ `subscription OnDeleteNearFixUser(
   $filter: ModelSubscriptionNearFixUserFilterInput
   $owner: String
 ) {
   onDeleteNearFixUser(filter: $filter, owner: $owner) {
+    activeRole
     bookings {
       nextToken
       __typename
@@ -690,6 +940,7 @@ export const onDeleteNearFixUser =
     }
     id
     isPhoneVerified
+    language
     location
     name
     notifications {
@@ -744,6 +995,7 @@ export const onDeleteNearFixUser =
       nextToken
       __typename
     }
+    theme
     updatedAt
     warnings {
       nextToken
@@ -753,28 +1005,28 @@ export const onDeleteNearFixUser =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnDeleteNearFixUserSubscriptionVariables,
-    APITypes.OnDeleteNearFixUserSubscription
-  >;
-export const onDeleteNotification =
-  /* GraphQL */ `subscription OnDeleteNotification(
+  APITypes.OnDeleteNearFixUserSubscriptionVariables,
+  APITypes.OnDeleteNearFixUserSubscription
+>;
+export const onDeleteNotification = /* GraphQL */ `subscription OnDeleteNotification(
   $filter: ModelSubscriptionNotificationFilterInput
-  $owner: String
+  $userId: String
 ) {
-  onDeleteNotification(filter: $filter, owner: $owner) {
+  onDeleteNotification(filter: $filter, userId: $userId) {
     createdAt
     description
     id
     isRead
-    owner
     providerId
     title
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -782,6 +1034,7 @@ export const onDeleteNotification =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -790,15 +1043,15 @@ export const onDeleteNotification =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnDeleteNotificationSubscriptionVariables,
-    APITypes.OnDeleteNotificationSubscription
-  >;
-export const onDeleteProviderApplication =
-  /* GraphQL */ `subscription OnDeleteProviderApplication(
+  APITypes.OnDeleteNotificationSubscriptionVariables,
+  APITypes.OnDeleteNotificationSubscription
+>;
+export const onDeleteProviderApplication = /* GraphQL */ `subscription OnDeleteProviderApplication(
   $filter: ModelSubscriptionProviderApplicationFilterInput
   $owner: String
+  $userId: String
 ) {
-  onDeleteProviderApplication(filter: $filter, owner: $owner) {
+  onDeleteProviderApplication(filter: $filter, owner: $owner, userId: $userId) {
     CNICBackSide
     CNICFrontSide
     CNICNAME
@@ -813,10 +1066,12 @@ export const onDeleteProviderApplication =
     updatedAt
     userId
     users {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -824,6 +1079,7 @@ export const onDeleteProviderApplication =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -831,15 +1087,15 @@ export const onDeleteProviderApplication =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnDeleteProviderApplicationSubscriptionVariables,
-    APITypes.OnDeleteProviderApplicationSubscription
-  >;
-export const onDeleteProviderService =
-  /* GraphQL */ `subscription OnDeleteProviderService(
+  APITypes.OnDeleteProviderApplicationSubscriptionVariables,
+  APITypes.OnDeleteProviderApplicationSubscription
+>;
+export const onDeleteProviderService = /* GraphQL */ `subscription OnDeleteProviderService(
   $filter: ModelSubscriptionProviderServiceFilterInput
   $owner: String
 ) {
   onDeleteProviderService(filter: $filter, owner: $owner) {
+    ProductImages
     category
     createdAt
     description
@@ -847,6 +1103,7 @@ export const onDeleteProviderService =
     isActive
     owner
     price
+    pricingType
     provider {
       CNICBackSide
       CNICFrontSide
@@ -872,9 +1129,30 @@ export const onDeleteProviderService =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnDeleteProviderServiceSubscriptionVariables,
-    APITypes.OnDeleteProviderServiceSubscription
-  >;
+  APITypes.OnDeleteProviderServiceSubscriptionVariables,
+  APITypes.OnDeleteProviderServiceSubscription
+>;
+export const onDeletePublishedContent = /* GraphQL */ `subscription OnDeletePublishedContent(
+  $filter: ModelSubscriptionPublishedContentFilterInput
+) {
+  onDeletePublishedContent(filter: $filter) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    publishedAt
+    sourceId
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnDeletePublishedContentSubscriptionVariables,
+  APITypes.OnDeletePublishedContentSubscription
+>;
 export const onDeleteReviews = /* GraphQL */ `subscription OnDeleteReviews(
   $filter: ModelSubscriptionReviewsFilterInput
   $reviewerId: String
@@ -909,10 +1187,12 @@ export const onDeleteReviews = /* GraphQL */ `subscription OnDeleteReviews(
     type
     updatedAt
     userReview {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -920,6 +1200,7 @@ export const onDeleteReviews = /* GraphQL */ `subscription OnDeleteReviews(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -948,10 +1229,12 @@ export const onDeleteSupport = /* GraphQL */ `subscription OnDeleteSupport(
     submitterRole
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -959,6 +1242,7 @@ export const onDeleteSupport = /* GraphQL */ `subscription OnDeleteSupport(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -970,8 +1254,7 @@ export const onDeleteSupport = /* GraphQL */ `subscription OnDeleteSupport(
   APITypes.OnDeleteSupportSubscriptionVariables,
   APITypes.OnDeleteSupportSubscription
 >;
-export const onDeleteWarning =
-  /* GraphQL */ `subscription OnDeleteWarning($filter: ModelSubscriptionWarningFilterInput) {
+export const onDeleteWarning = /* GraphQL */ `subscription OnDeleteWarning($filter: ModelSubscriptionWarningFilterInput) {
   onDeleteWarning(filter: $filter) {
     createdAt
     id
@@ -981,10 +1264,12 @@ export const onDeleteWarning =
     supportId
     updatedAt
     userWarnngs {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -992,6 +1277,7 @@ export const onDeleteWarning =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -999,17 +1285,70 @@ export const onDeleteWarning =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnDeleteWarningSubscriptionVariables,
-    APITypes.OnDeleteWarningSubscription
-  >;
+  APITypes.OnDeleteWarningSubscriptionVariables,
+  APITypes.OnDeleteWarningSubscription
+>;
+export const onUpdateAdminAuditLog = /* GraphQL */ `subscription OnUpdateAdminAuditLog(
+  $filter: ModelSubscriptionAdminAuditLogFilterInput
+) {
+  onUpdateAdminAuditLog(filter: $filter) {
+    action
+    actorId
+    actorName
+    createdAt
+    entityId
+    entityName
+    entityType
+    id
+    ipAddress
+    metadata
+    newValues
+    oldValues
+    updatedAt
+    userAgent
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnUpdateAdminAuditLogSubscriptionVariables,
+  APITypes.OnUpdateAdminAuditLogSubscription
+>;
+export const onUpdateAdminContent = /* GraphQL */ `subscription OnUpdateAdminContent(
+  $filter: ModelSubscriptionAdminContentFilterInput
+) {
+  onUpdateAdminContent(filter: $filter) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    scheduledAt
+    status
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnUpdateAdminContentSubscriptionVariables,
+  APITypes.OnUpdateAdminContentSubscription
+>;
 export const onUpdateBooking = /* GraphQL */ `subscription OnUpdateBooking(
   $filter: ModelSubscriptionBookingFilterInput
-  $providerId: String
+  $providerUserId: String
+  $userId: String
 ) {
-  onUpdateBooking(filter: $filter, providerId: $providerId) {
+  onUpdateBooking(
+    filter: $filter
+    providerUserId: $providerUserId
+    userId: $userId
+  ) {
+    agreedPrice
     arrivedAt
     canceledBy
     canceledReason
+    changeStatus
     completedAt
     coordinates
     createdAt
@@ -1017,6 +1356,10 @@ export const onUpdateBooking = /* GraphQL */ `subscription OnUpdateBooking(
     id
     location
     photos
+    proposalNote
+    proposedLocation
+    proposedPrice
+    proposedScheduledAt
     provider {
       CNICBackSide
       CNICFrontSide
@@ -1038,15 +1381,18 @@ export const onUpdateBooking = /* GraphQL */ `subscription OnUpdateBooking(
     }
     providerId
     providerServiceId
+    providerUserId
     scheduledAt
     startedAt
     status
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1054,6 +1400,7 @@ export const onUpdateBooking = /* GraphQL */ `subscription OnUpdateBooking(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1065,8 +1412,31 @@ export const onUpdateBooking = /* GraphQL */ `subscription OnUpdateBooking(
   APITypes.OnUpdateBookingSubscriptionVariables,
   APITypes.OnUpdateBookingSubscription
 >;
-export const onUpdateCategory =
-  /* GraphQL */ `subscription OnUpdateCategory($filter: ModelSubscriptionCategoryFilterInput) {
+export const onUpdateBookingMessage = /* GraphQL */ `subscription OnUpdateBookingMessage(
+  $filter: ModelSubscriptionBookingMessageFilterInput
+  $recipientId: String
+  $senderId: String
+) {
+  onUpdateBookingMessage(
+    filter: $filter
+    recipientId: $recipientId
+    senderId: $senderId
+  ) {
+    bookingId
+    createdAt
+    id
+    message
+    recipientId
+    senderId
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnUpdateBookingMessageSubscriptionVariables,
+  APITypes.OnUpdateBookingMessageSubscription
+>;
+export const onUpdateCategory = /* GraphQL */ `subscription OnUpdateCategory($filter: ModelSubscriptionCategoryFilterInput) {
   onUpdateCategory(filter: $filter) {
     createdAt
     id
@@ -1077,9 +1447,27 @@ export const onUpdateCategory =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnUpdateCategorySubscriptionVariables,
-    APITypes.OnUpdateCategorySubscription
-  >;
+  APITypes.OnUpdateCategorySubscriptionVariables,
+  APITypes.OnUpdateCategorySubscription
+>;
+export const onUpdateCoupon = /* GraphQL */ `subscription OnUpdateCoupon($filter: ModelSubscriptionCouponFilterInput) {
+  onUpdateCoupon(filter: $filter) {
+    code
+    createdAt
+    endsAt
+    id
+    isActive
+    maxRedemptions
+    percentOff
+    startsAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnUpdateCouponSubscriptionVariables,
+  APITypes.OnUpdateCouponSubscription
+>;
 export const onUpdateFavourite = /* GraphQL */ `subscription OnUpdateFavourite(
   $filter: ModelSubscriptionFavouriteFilterInput
   $owner: String
@@ -1088,13 +1476,15 @@ export const onUpdateFavourite = /* GraphQL */ `subscription OnUpdateFavourite(
     createdAt
     id
     owner
-    providerId
+    providerService
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1102,6 +1492,7 @@ export const onUpdateFavourite = /* GraphQL */ `subscription OnUpdateFavourite(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1113,8 +1504,7 @@ export const onUpdateFavourite = /* GraphQL */ `subscription OnUpdateFavourite(
   APITypes.OnUpdateFavouriteSubscriptionVariables,
   APITypes.OnUpdateFavouriteSubscription
 >;
-export const onUpdateNearFixProvider =
-  /* GraphQL */ `subscription OnUpdateNearFixProvider(
+export const onUpdateNearFixProvider = /* GraphQL */ `subscription OnUpdateNearFixProvider(
   $filter: ModelSubscriptionNearFixProviderFilterInput
   $owner: String
 ) {
@@ -1146,10 +1536,12 @@ export const onUpdateNearFixProvider =
     }
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1157,6 +1549,7 @@ export const onUpdateNearFixProvider =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1166,15 +1559,15 @@ export const onUpdateNearFixProvider =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnUpdateNearFixProviderSubscriptionVariables,
-    APITypes.OnUpdateNearFixProviderSubscription
-  >;
-export const onUpdateNearFixUser =
-  /* GraphQL */ `subscription OnUpdateNearFixUser(
+  APITypes.OnUpdateNearFixProviderSubscriptionVariables,
+  APITypes.OnUpdateNearFixProviderSubscription
+>;
+export const onUpdateNearFixUser = /* GraphQL */ `subscription OnUpdateNearFixUser(
   $filter: ModelSubscriptionNearFixUserFilterInput
   $owner: String
 ) {
   onUpdateNearFixUser(filter: $filter, owner: $owner) {
+    activeRole
     bookings {
       nextToken
       __typename
@@ -1187,6 +1580,7 @@ export const onUpdateNearFixUser =
     }
     id
     isPhoneVerified
+    language
     location
     name
     notifications {
@@ -1241,6 +1635,7 @@ export const onUpdateNearFixUser =
       nextToken
       __typename
     }
+    theme
     updatedAt
     warnings {
       nextToken
@@ -1250,28 +1645,28 @@ export const onUpdateNearFixUser =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnUpdateNearFixUserSubscriptionVariables,
-    APITypes.OnUpdateNearFixUserSubscription
-  >;
-export const onUpdateNotification =
-  /* GraphQL */ `subscription OnUpdateNotification(
+  APITypes.OnUpdateNearFixUserSubscriptionVariables,
+  APITypes.OnUpdateNearFixUserSubscription
+>;
+export const onUpdateNotification = /* GraphQL */ `subscription OnUpdateNotification(
   $filter: ModelSubscriptionNotificationFilterInput
-  $owner: String
+  $userId: String
 ) {
-  onUpdateNotification(filter: $filter, owner: $owner) {
+  onUpdateNotification(filter: $filter, userId: $userId) {
     createdAt
     description
     id
     isRead
-    owner
     providerId
     title
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1279,6 +1674,7 @@ export const onUpdateNotification =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1287,15 +1683,15 @@ export const onUpdateNotification =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnUpdateNotificationSubscriptionVariables,
-    APITypes.OnUpdateNotificationSubscription
-  >;
-export const onUpdateProviderApplication =
-  /* GraphQL */ `subscription OnUpdateProviderApplication(
+  APITypes.OnUpdateNotificationSubscriptionVariables,
+  APITypes.OnUpdateNotificationSubscription
+>;
+export const onUpdateProviderApplication = /* GraphQL */ `subscription OnUpdateProviderApplication(
   $filter: ModelSubscriptionProviderApplicationFilterInput
   $owner: String
+  $userId: String
 ) {
-  onUpdateProviderApplication(filter: $filter, owner: $owner) {
+  onUpdateProviderApplication(filter: $filter, owner: $owner, userId: $userId) {
     CNICBackSide
     CNICFrontSide
     CNICNAME
@@ -1310,10 +1706,12 @@ export const onUpdateProviderApplication =
     updatedAt
     userId
     users {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1321,6 +1719,7 @@ export const onUpdateProviderApplication =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1328,15 +1727,15 @@ export const onUpdateProviderApplication =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnUpdateProviderApplicationSubscriptionVariables,
-    APITypes.OnUpdateProviderApplicationSubscription
-  >;
-export const onUpdateProviderService =
-  /* GraphQL */ `subscription OnUpdateProviderService(
+  APITypes.OnUpdateProviderApplicationSubscriptionVariables,
+  APITypes.OnUpdateProviderApplicationSubscription
+>;
+export const onUpdateProviderService = /* GraphQL */ `subscription OnUpdateProviderService(
   $filter: ModelSubscriptionProviderServiceFilterInput
   $owner: String
 ) {
   onUpdateProviderService(filter: $filter, owner: $owner) {
+    ProductImages
     category
     createdAt
     description
@@ -1344,6 +1743,7 @@ export const onUpdateProviderService =
     isActive
     owner
     price
+    pricingType
     provider {
       CNICBackSide
       CNICFrontSide
@@ -1369,9 +1769,30 @@ export const onUpdateProviderService =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnUpdateProviderServiceSubscriptionVariables,
-    APITypes.OnUpdateProviderServiceSubscription
-  >;
+  APITypes.OnUpdateProviderServiceSubscriptionVariables,
+  APITypes.OnUpdateProviderServiceSubscription
+>;
+export const onUpdatePublishedContent = /* GraphQL */ `subscription OnUpdatePublishedContent(
+  $filter: ModelSubscriptionPublishedContentFilterInput
+) {
+  onUpdatePublishedContent(filter: $filter) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    publishedAt
+    sourceId
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedSubscription<
+  APITypes.OnUpdatePublishedContentSubscriptionVariables,
+  APITypes.OnUpdatePublishedContentSubscription
+>;
 export const onUpdateReviews = /* GraphQL */ `subscription OnUpdateReviews(
   $filter: ModelSubscriptionReviewsFilterInput
   $reviewerId: String
@@ -1406,10 +1827,12 @@ export const onUpdateReviews = /* GraphQL */ `subscription OnUpdateReviews(
     type
     updatedAt
     userReview {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1417,6 +1840,7 @@ export const onUpdateReviews = /* GraphQL */ `subscription OnUpdateReviews(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1445,10 +1869,12 @@ export const onUpdateSupport = /* GraphQL */ `subscription OnUpdateSupport(
     submitterRole
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1456,6 +1882,7 @@ export const onUpdateSupport = /* GraphQL */ `subscription OnUpdateSupport(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1467,8 +1894,7 @@ export const onUpdateSupport = /* GraphQL */ `subscription OnUpdateSupport(
   APITypes.OnUpdateSupportSubscriptionVariables,
   APITypes.OnUpdateSupportSubscription
 >;
-export const onUpdateWarning =
-  /* GraphQL */ `subscription OnUpdateWarning($filter: ModelSubscriptionWarningFilterInput) {
+export const onUpdateWarning = /* GraphQL */ `subscription OnUpdateWarning($filter: ModelSubscriptionWarningFilterInput) {
   onUpdateWarning(filter: $filter) {
     createdAt
     id
@@ -1478,10 +1904,12 @@ export const onUpdateWarning =
     supportId
     updatedAt
     userWarnngs {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1489,6 +1917,7 @@ export const onUpdateWarning =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1496,6 +1925,6 @@ export const onUpdateWarning =
   }
 }
 ` as GeneratedSubscription<
-    APITypes.OnUpdateWarningSubscriptionVariables,
-    APITypes.OnUpdateWarningSubscription
-  >;
+  APITypes.OnUpdateWarningSubscriptionVariables,
+  APITypes.OnUpdateWarningSubscription
+>;

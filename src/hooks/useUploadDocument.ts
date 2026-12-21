@@ -17,6 +17,7 @@ export const useUploadDocument = () => {
             ? uploadError
             : new Error("Failed to upload document."),
         );
+        // MutationCache reports upload failures through a toast.
         return null;
       }
     },

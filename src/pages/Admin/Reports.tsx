@@ -1,6 +1,5 @@
 import {
   DataTable,
-  ErrorState,
   Panel,
   RefreshButton,
   StatCard,
@@ -11,7 +10,7 @@ import AdminOverviewSkeleton from "./AdminSkeleton/AdminOverviewSkeleton";
 import { useAdmin } from "@/context/AdminContext";
 
 export default function Reports() {
-  const { data, loading, error, refresh } = useAdmin();
+  const { data, loading, refresh } = useAdmin();
   const bookings = data?.bookings ?? [];
   const completed = bookings.filter(
     (booking) => booking.status === "COMPLETED",
@@ -49,7 +48,6 @@ export default function Reports() {
         }
       />
 
-      {error && <ErrorState message={error} />}
       {loading && !data ? (
         <AdminOverviewSkeleton />
       ) : (

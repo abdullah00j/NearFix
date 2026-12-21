@@ -9,86 +9,19 @@ import { useCurrentUser } from "@/context/UserContext";
 import ProviderPageSkeleton from "./ProviderSkeleton/ProviderPageSkeleton";
 
 export default function ProviderDashboard() {
-  const { currentProvider, loading, error, refresh } = useProvider();
+  const { currentProvider, data, loading, refresh } = useProvider();
   const { currentUser } = useCurrentUser();
-
-  const serviceIds = ["demo-plumbing", "demo-electrical", "demo-cleaning"];
-
-  const monthDate = (monthsAgo: number, day: number) => {
-    const date = new Date();
-    date.setDate(1);
-    date.setMonth(date.getMonth() - monthsAgo);
-    date.setDate(day);
-    return date.toISOString();
-  };
-  const workspace = {
-    services: [
-      {
-        id: serviceIds[0],
-        category: "Plumbing repair",
-        price: 85,
-        isActive: true,
-      },
-      {
-        id: serviceIds[1],
-        category: "Electrical work",
-        price: 120,
-        isActive: true,
-      },
-      {
-        id: serviceIds[2],
-        category: "Home cleaning",
-        price: 65,
-        isActive: false,
-      },
-    ],
-    bookings: [
-      {
-        id: "demo-booking-1",
-        providerServiceId: serviceIds[0],
-        status: "COMPLETED",
-        createdAt: monthDate(0, 5),
-        completedAt: monthDate(0, 8),
-        updatedAt: monthDate(0, 8),
-      },
-      {
-        id: "demo-booking-2",
-        providerServiceId: serviceIds[1],
-        status: "PENDING",
-        createdAt: monthDate(0, 12),
-        scheduledAt: monthDate(0, 20),
-        updatedAt: monthDate(0, 12),
-      },
-      {
-        id: "demo-booking-3",
-        providerServiceId: serviceIds[2],
-        status: "COMPLETED",
-        createdAt: monthDate(1, 6),
-        completedAt: monthDate(1, 9),
-        updatedAt: monthDate(1, 9),
-      },
-      {
-        id: "demo-booking-4",
-        providerServiceId: serviceIds[0],
-        status: "COMPLETED",
-        createdAt: monthDate(2, 14),
-        completedAt: monthDate(2, 17),
-        updatedAt: monthDate(2, 17),
-      },
-    ],
-    reviews: [{ rating: 5 }, { rating: 4 }, { rating: 5 }],
-  };
   const provider = currentProvider;
-  const services = workspace?.services ?? [];
-  const bookings = workspace?.bookings ?? [];
-  const reviews = workspace?.reviews ?? [];
+  const services = data?.services ?? [];
+  const bookings = data?.bookings ?? [];
+  const reviews = data?.reviews ?? [];
   const completedBookings = bookings.filter(
     (booking) => booking.status === "COMPLETED",
   );
   const serviceById = new Map(services.map((service) => [service.id, service]));
   const estimatedRevenue = completedBookings.reduce(
     (total, booking) =>
-      total + (serviceById.get(booking.providerServiceId)?.price ?? 0),
+      total + (booking.agreedPrice ?? serviceById.get(booking.providerServiceId)?.price ?? 0),
     0,
   );
   const chartData = Array.from({ length: 6 }, (_, index) => {
@@ -102,7 +35,7 @@ export default function ProviderDashboard() {
       if (!completedAt) return total;
       const date = new Date(completedAt);
       return date.getMonth() === month && date.getFullYear() === year
-        ? total + (serviceById.get(booking.providerServiceId)?.price ?? 0)
+        ? total + (booking.agreedPrice ?? serviceById.get(booking.providerServiceId)?.price ?? 0)
         : total;
     }, 0);
 
@@ -127,16 +60,7 @@ export default function ProviderDashboard() {
         onRefresh={refresh}
       />
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-sm text-rose-700 dark:text-rose-300"
-        >
-          {error}
-        </div>
-      )}
-
-      {!loading && !error && !provider && (
+      {!loading && !provider && (
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm">
           <p className="font-semibold">
             Your provider profile is not ready yet

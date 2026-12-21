@@ -6,6 +6,7 @@ import {
   updateService,
   uploadProviderDocument,
   uploadProviderServiceImage,
+  updateMyProviderProfile,
 } from "./ProviderServices";
 import { providerApplicationKeys, serviceListingKeys } from "./ProviderKeys";
 
@@ -24,6 +25,21 @@ export const useCreateProviderApplication = () => {
 
 export const useUploadProviderDocument = () =>
   useMutation({ mutationFn: uploadProviderDocument });
+
+export const useUpdateMyProviderProfile = (userId?: string) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: updateMyProviderProfile,
+    onSuccess: () => {
+      if (userId) {
+        void qc.invalidateQueries({
+          queryKey: providerProfileKeys.current(userId),
+        });
+      }
+      void qc.invalidateQueries({ queryKey: providerProfileKeys.all });
+    },
+  });
+};
 
 export const useUploadProviderServiceImage = () =>
   useMutation({ mutationFn: uploadProviderServiceImage });

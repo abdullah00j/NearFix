@@ -6,7 +6,7 @@ import { useProvider } from "@/context/ProviderContext";
 import ProviderPageSkeleton from "./ProviderSkeleton/ProviderPageSkeleton";
 
 export default function ReviewsPage() {
-  const { data, loading, error, refresh } = useProvider();
+  const { data, loading, refresh } = useProvider();
   const [search, setSearch] = useState("");
   const [ratingFilter, setRatingFilter] = useState("ALL");
   if (loading && !data) return <ProviderPageSkeleton />;
@@ -34,15 +34,6 @@ export default function ReviewsPage() {
   return (
     <section className="mx-auto max-w-[1280px] space-y-6 px-1 py-2 text-[var(--text)] md:px-2">
       <ProviderReviewHeader loading={loading} refresh={refresh} />
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-sm text-rose-700 dark:text-rose-300"
-        >
-          {error}
-        </div>
-      )}
 
       <ProviderRatingChart reviews={reviews} averageRating={averageRating} />
 

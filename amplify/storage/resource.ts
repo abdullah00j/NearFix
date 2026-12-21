@@ -16,5 +16,13 @@ export const storage = defineStorage({
       allow.entity("identity").to(["read", "write", "delete"]),
       allow.authenticated.to(["read"]),
     ],
+    "content-banners/*": [
+      allow.groups(["ADMIN"]).to(["read", "write", "delete"]),
+      allow.groups(["CUSTOMER"]).to(["read"]),
+    ],
+    "booking-attachments/{entity_id}/*": [
+      allow.entity("identity").to(["read", "write", "delete"]),
+      allow.authenticated.to(["read"]),
+    ],
   }),
 });

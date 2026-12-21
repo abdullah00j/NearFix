@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { ArrowUpRight, BadgeCheck, MapPin, Star, Zap } from "lucide-react";
+import { BadgeCheck, Heart, MapPin, Star, Zap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 interface ServiceCardProps {
   id: string;
+  listingId?: string;
   name: string;
   category?: string;
   description?: string;
@@ -19,10 +20,13 @@ interface ServiceCardProps {
   title?: string;
   priceUnit?: string;
   icon?: LucideIcon;
+  liked?: boolean;
+  onLikeToggle?: () => void;
 }
 
 export default function ServiceCard({
   id,
+  listingId,
   name,
   category,
   description,
@@ -37,8 +41,12 @@ export default function ServiceCard({
   title,
   priceUnit = "task",
   icon: Icon = Zap,
+  liked,
+  onLikeToggle,
 }: ServiceCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
+  const [localLiked, setLocalLiked] = useState(false);
+  const navigate = useNavigate();
 
   const serviceTitle = title?.trim() || category?.trim() || "Service";
   const showImage = Boolean(image) && !imageFailed;
@@ -46,31 +54,102 @@ export default function ServiceCard({
   const priceLabel = Number.isFinite(Number(startingPrice))
     ? `$${startingPrice}`
     : "Contact";
+  const isLiked = liked ?? localLiked;
 
   return (
-    <article className="group flex h-full flex-col gap-3 rounded-[22px] border border-line bg-[var(--panel)] p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.12)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(16,24,40,0.05),0_16px_32px_-14px_rgba(47,111,104,0.28)]">
-      {/* Header: service + price */}
-      <div className="flex items-stretch justify-between gap-2.5">
-        <div className="flex min-w-0 flex-1 items-center gap-3 rounded-[14px] bg-panel-soft p-2">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--panel)] text-primary ring-1 ring-line">
-            <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
-          </span>
+    <article
+      onClick={
+        listingId
+          ? () => navigate(`/service-listing/${encodeURIComponent(listingId)}`)
+          : undefined
+      }
+      onKeyDown={
+        listingId
+          ? (event) => {
+              if (
+                event.target === event.currentTarget &&
+                (event.key === "Enter" || event.key === " ")
+              ) {
+                event.preventDefault();
+                navigate(`/service-listing/${encodeURIComponent(listingId)}`);
+              }
+            }
+          : undefined
+      }
+      role={listingId ? "link" : undefined}
+      tabIndex={listingId ? 0 : undefined}
+      className={`group flex h-full flex-col gap-3 rounded-[22px] bg-[var(--panel)] p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.12)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(16,24,40,0.05),0_16px_32px_-14px_rgba(47,111,104,0.28)] ${listingId ? "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" : ""}`}
+    >
+      {/* Provider details move to the top of the listing card. */}
+      <div className="flex items-center gap-3 rounded-[14px] bg-panel-soft p-2.5">
+        <Link
+          to={`/provider-profile/${encodeURIComponent(id)}`}
+          aria-label={`Open ${name}'s profile`}
+          onClick={(event) => event.stopPropagation()}
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--panel)] text-sm font-semibold text-primary transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          {initials}
+          {verified && (
+            <BadgeCheck
+              size={16}
+              aria-label="Verified provider"
+              className="absolute -bottom-1 -right-1 rounded-full bg-[var(--panel)] text-primary"
+            />
+          )}
+        </Link>
 
-          <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold leading-tight tracking-tight text-[var(--text)]">
-            {serviceTitle}
-          </h2>
-        </div>
-
-        <div className="flex shrink-0 flex-col justify-center rounded-[14px] bg-panel-soft px-3.5 text-right leading-tight">
-          <p className="text-xl font-semibold tabular-nums tracking-tight text-primary">
-            {priceLabel}
+        <div className="min-w-0 flex-1">
+          <Link
+            to={`/provider-profile/${encodeURIComponent(id)}`}
+            state={{
+              provider: {
+                id,
+                name,
+                category: category ?? "Home services",
+                description,
+                location,
+                rating,
+                reviewCount,
+                startingPrice,
+                initials,
+                available: Boolean(available),
+                verified: Boolean(verified),
+              },
+            }}
+            onClick={(event) => event.stopPropagation()}
+            className="block truncate text-sm font-semibold leading-tight text-[var(--text)] hover:text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {name}
+          </Link>
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-[var(--muted)]">
+            <MapPin
+              size={13}
+              className="shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <span className="truncate">{location}</span>
           </p>
-          <p className="text-[11px] text-[var(--muted)]">per {priceUnit}</p>
         </div>
+
+        {listingId && (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              if (onLikeToggle) onLikeToggle();
+              else setLocalLiked((current) => !current);
+            }}
+            aria-label={isLiked ? `Unlike ${name}` : `Like ${name}`}
+            aria-pressed={isLiked}
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition hover:bg-[var(--panel)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${isLiked ? "text-rose-500" : "text-[var(--muted)] hover:text-rose-500"}`}
+          >
+            <Heart size={20} fill={isLiked ? "currentColor" : "none"} />
+          </button>
+        )}
       </div>
 
       {/* Media: image, or glass fallback */}
-      <div className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/5">
+      <div className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl">
         {showImage ? (
           <>
             <img
@@ -138,60 +217,24 @@ export default function ServiceCard({
         {hasDescription ? description : "No description added yet."}
       </p>
 
-      {/* Provider bar */}
-      <div className="mt-auto flex items-center gap-3 rounded-[14px] border border-line bg-panel-soft p-2.5">
-        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--panel)] text-sm font-semibold text-primary ring-1 ring-line">
-          {initials}
-          {verified && (
-            <BadgeCheck
-              size={16}
-              aria-label="Verified provider"
-              className="absolute -bottom-1 -right-1 rounded-full bg-[var(--panel)] text-primary"
-            />
-          )}
-        </span>
+      {/* Footer: service + price */}
+      <div className="mt-auto flex items-stretch justify-between gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3 rounded-[14px] bg-panel-soft p-2">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--panel)] text-primary">
+            <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
+          </span>
 
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold leading-tight text-[var(--text)]">
-            {name}
-          </p>
-          <p className="mt-0.5 flex items-center gap-1 text-xs text-[var(--muted)]">
-            <MapPin
-              size={13}
-              className="shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <span className="truncate">{location}</span>
-          </p>
+          <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold leading-tight tracking-tight text-[var(--text)]">
+            {serviceTitle}
+          </h2>
         </div>
 
-        <Link
-          to={`/provider-profile/${encodeURIComponent(id)}`}
-          state={{
-            provider: {
-              id,
-              name,
-              category: category ?? "Home services",
-              description,
-              location,
-              rating,
-              reviewCount,
-              startingPrice,
-              initials,
-              available: Boolean(available),
-              verified: Boolean(verified),
-            },
-          }}
-          aria-label={`View ${name}'s profile`}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] bg-primary px-3 py-2 text-[13px] font-medium text-white shadow-sm transition hover:opacity-90 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          View profile
-          <ArrowUpRight
-            size={15}
-            aria-hidden="true"
-            className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
-        </Link>
+        <div className="flex shrink-0 flex-col justify-center rounded-[14px] bg-panel-soft px-3.5 text-right leading-tight">
+          <p className="text-xl font-semibold tabular-nums tracking-tight text-primary">
+            {priceLabel}
+          </p>
+          <p className="text-[11px] text-[var(--muted)]">per {priceUnit}</p>
+        </div>
       </div>
     </article>
   );

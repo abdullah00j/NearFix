@@ -35,7 +35,6 @@ const Profile = () => {
   const userQuery = useCurrentUserProfileQuery();
   const user = userQuery.data ?? null;
   const loading = userQuery.isLoading;
-  const error = userQuery.error instanceof Error ? userQuery.error : null;
   const photoInputRef = useRef<HTMLInputElement>(null);
   const uploadPhoto = useUploadCurrentUserProfileImage();
   const updatePreference = useUpdateCurrentUserPreference();
@@ -45,7 +44,6 @@ const Profile = () => {
   const {
     currentProvider,
     loading: providerLoading,
-    error: providerError,
   } = useProvider();
 
   const userProfile = {
@@ -113,7 +111,7 @@ const Profile = () => {
     try {
       await uploadPhoto.mutateAsync(file);
     } catch {
-      // The mutation error is displayed beside the photo controls.
+      // MutationCache reports upload failures through a toast.
     }
   };
 
@@ -139,10 +137,6 @@ const Profile = () => {
 
   if (loading) {
     return <ProfileSkeleton />;
-  }
-
-  if (error) {
-    return <div>{error.message}</div>;
   }
 
   return (
@@ -252,15 +246,6 @@ const Profile = () => {
                 </div>
               </button>
             </div>
-            {profileImageQuery.isError && (
-              <p
-                role="alert"
-                className="mt-2 text-sm text-red-600 dark:text-red-400"
-              >
-                Unable to load your profile photo. Please try again later.
-              </p>
-            )}
-
             {/* Change Photo */}
 
             <button
@@ -291,16 +276,6 @@ const Profile = () => {
               )}
               {uploadPhoto.isPending ? "Uploading photo..." : "Change photo"}
             </button>
-            {uploadPhoto.error && (
-              <p
-                role="alert"
-                className="mt-2 text-sm text-red-600 dark:text-red-400"
-              >
-                {uploadPhoto.error instanceof Error
-                  ? uploadPhoto.error.message
-                  : "Unable to update your profile photo."}
-              </p>
-            )}
           </div>
 
           {/* ================= NAME ================= */}
@@ -345,13 +320,6 @@ const Profile = () => {
                 focus:ring-2
               `}
               />
-              {updateForm.isError && (
-                <p role="alert" className="mt-2 text-sm text-red-600">
-                  {updateForm.error instanceof Error
-                    ? updateForm.error.message
-                    : "Unable to update your name."}
-                </p>
-              )}
               {updateForm.isPending && (
                 <p role="status" className="mt-2 text-sm text-slate-500">
                   Saving name...
@@ -384,7 +352,6 @@ const Profile = () => {
           <ProviderDetails
             provider={currentProvider}
             loading={providerLoading}
-            error={providerError}
           />
         )}
 

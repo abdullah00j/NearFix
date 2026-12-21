@@ -1,26 +1,35 @@
 import { BriefcaseBusiness } from "lucide-react";
 import ProviderCard from "../../../common/ProviderCard";
 
-type Provider = {
+
+type ServiceProviderListingProps = {
   id: string;
-  serviceId: string;
-  name: string;
-  category: string;
-  description: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  startingPrice: number;
-  initials: string;
-  verified: boolean;
-  imageUrl: string | null;
+name: string;
+category: string;
+description: string;
+serviceArea: string;
+averageRating: number;
+price: number;
+initials: string;
+available: boolean;
+verified: boolean;
+imageUrl: string[] | null;
+reviewCount: number;
 };
+
 
 export default function ServiceProviderListing({
   filteredProviders,
+  favouriteProviderIds,
+  onToggleFavourite,
 }: {
-  filteredProviders: Provider[];
+  filteredProviders: ServiceProviderListingProps[]; 
+  favouriteProviderIds: Set<string>;
+  onToggleFavourite: (ServiceId: string) => void;
 }) {
+  
+  console.log("filteredProviders>>>>>>>___", filteredProviders);
+  console.log("favouriteProviderIds>>>>>>>___", favouriteProviderIds);
   return (
     <>
       {filteredProviders.length === 0 ? (
@@ -34,20 +43,23 @@ export default function ServiceProviderListing({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filteredProviders.map((provider) => (
-            <ProviderCard
-              key={provider.serviceId}
-              id={provider.id}
-              name={provider.name}
-              category={provider.category}
-              description={provider.description}
-              location={provider.location}
-              rating={provider.rating}
-              reviewCount={provider.reviewCount}
-              startingPrice={provider.startingPrice}
-              verified={provider.verified}
-              initials={provider.initials}
-              image={provider.imageUrl}
-            />
+           <ProviderCard
+           key={provider.id}
+           id={provider.id}
+           listingId={provider.id}
+           name={provider.name}
+           category={provider.category}
+           description={provider.description ?? ""}
+           location={provider.serviceArea ?? ""}
+           rating={provider.averageRating}
+           reviewCount={provider.reviewCount}
+           startingPrice={provider.price}
+           verified={provider.verified}
+           initials={provider.initials}
+           image={provider.imageUrl?.[0] ?? null}
+           liked={favouriteProviderIds.has(provider.id)}
+           onLikeToggle={() => onToggleFavourite(provider.id)}
+         />
           ))}
         </div>
       )}

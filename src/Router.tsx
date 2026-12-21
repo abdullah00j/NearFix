@@ -20,7 +20,6 @@ import CustomerManagement from "./pages/Admin/CustomerManagement";
 import ServiceManagementAdmin from "./pages/Admin/ServiceManagement";
 import AdminNotifications from "./pages/Admin/AdminNotifications";
 import SupportManagement from "./pages/Admin/SupportManagement";
-import AdminPlaceholder from "./pages/Admin/AdminPlaceholder";
 import ProviderManagement from "./pages/Admin/ProviderManagement";
 import AdminSettings from "./pages/Admin/AdminSettings";
 import Booking from "./pages/Common/Booking";
@@ -35,6 +34,16 @@ import ServiceProvidersPage from "./pages/Customer/ServiceProvidersPage";
 import ProviderProfilePage from "./pages/Common/ProviderProfilePage";
 import SettingsPage from "./pages/Common/SettingsPage";
 import BecomeProviderPage from "./pages/Customer/BecomeProviderPage";
+import PublicRoute from "./PublicRoute";
+import ServiceListingDetailPage from "./pages/Customer/ServiceListingDetailPage";
+import ContentManagement from "./pages/Admin/ContentManagement";
+import AuditLogsPage from "./pages/Admin/AuditLogsPage";
+import AdminBookingsPage from "./pages/Admin/AdminBookingsPage";
+import ServiceAreasPage from "./pages/Admin/ServiceAreasPage";
+import AdminPayoutsPage from "./pages/Admin/AdminPayoutsPage";
+import AdminCouponsPage from "./pages/Admin/AdminCouponsPage";
+import AdminReviewsPage from "./pages/Admin/AdminReviewsPage";
+import AdminRolesPage from "./pages/Admin/AdminRolesPage";
 
 //eslint-disable-next-line
 const AppLayout = () => {
@@ -46,18 +55,10 @@ const AppLayout = () => {
     </ErrorBoundary>
   );
 };
-//eslint-disable-next-line
-const AuthLayout = () => {
-  return (
-    <ErrorBoundary>
-      <Outlet />
-    </ErrorBoundary>
-  );
-};
 
 const router = createBrowserRouter([
   {
-    element: <AuthLayout />,
+    element: <PublicRoute />,
     children: [
       {
         path: "/login",
@@ -89,6 +90,10 @@ const router = createBrowserRouter([
           {
             path: "service-providers",
             element: <ServiceProvidersPage />,
+          },
+          {
+            path: "service-listing/:id",
+            element: <ServiceListingDetailPage />,
           },
           {
             path: "become-provider",
@@ -136,6 +141,10 @@ const router = createBrowserRouter([
             element: <RegistrationPage />,
           },
           {
+            path: "registration",
+            element: <RegistrationPage />,
+          },
+          {
             path: "service-management",
             element: <ServiceManagement />,
           },
@@ -158,15 +167,15 @@ const router = createBrowserRouter([
           },
           {
             path: "bookings",
-            element: <AdminPlaceholder title="Bookings" />,
+            element: <AdminBookingsPage mode="bookings" />,
           },
           {
             path: "dispatch",
-            element: <AdminPlaceholder title="Live Dispatch" />,
+            element: <AdminBookingsPage mode="dispatch" />,
           },
           {
             path: "disputes",
-            element: <AdminPlaceholder title="Disputes & Refunds" />,
+            element: <SupportManagement disputesOnly />,
           },
           {
             path: "payments",
@@ -182,7 +191,7 @@ const router = createBrowserRouter([
           },
           {
             path: "areas",
-            element: <AdminPlaceholder title="Service Areas" />,
+            element: <ServiceAreasPage />,
           },
           {
             path: "providers",
@@ -190,27 +199,27 @@ const router = createBrowserRouter([
           },
           {
             path: "payouts",
-            element: <AdminPlaceholder title="Commission & Payouts" />,
+            element: <AdminPayoutsPage />,
           },
           {
             path: "coupons",
-            element: <AdminPlaceholder title="Coupons & Promotions" />,
+            element: <AdminCouponsPage />,
           },
           {
             path: "reviews",
-            element: <AdminPlaceholder title="Reviews & Ratings" />,
+            element: <AdminReviewsPage />,
           },
           {
             path: "content",
-            element: <AdminPlaceholder title="Content & Banners" />,
+            element: <ContentManagement />,
           },
           {
             path: "roles",
-            element: <AdminPlaceholder title="Roles & Permissions" />,
+            element: <AdminRolesPage />,
           },
           {
             path: "audit-logs",
-            element: <AdminPlaceholder title="Audit Logs" />,
+            element: <AuditLogsPage />,
           },
           {
             path: "settings",

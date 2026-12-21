@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "prepare": "husky",
     "sandbox": "npx ampx sandbox --profile nearfix --identifier nearfix-new",
-    "generate:graphql": "npx ampx generate graphql-client-code --stack amplify-nearfix-nearfixnew-sandbox-fd1429edea  --format graphql-codegen  --statement-target typescript  --out ./src/graphql"
+    "generate:graphql": "npx ampx generate graphql-client-code --stack amplify-nearfix-nearfixnew-sandbox-73cfc427a2 --format graphql-codegen --statement-target typescript --out ./src/graphql --profile nearfix"
   },
   "dependencies": {
     "@aws-lambda-powertools/logger": "^2.36.0",

@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   Armchair,
@@ -15,141 +17,99 @@ import {
   Zap,
   Wrench,
 } from "lucide-react";
-
-type ServiceCategory =
-  | "All services"
-  | "Plumbing"
-  | "Electrical"
-  | "Cleaning"
-  | "Painting"
-  | "Assembly";
+import {
+  useCustomerFavourites,
+  useListProviderServices,
+  usePublishedCustomerContent,
+} from "@/data/CUSTOMER/CustomerQueries";
+import { getCustomerContentBannerUrl } from "@/data/CUSTOMER/CustomerServices";
+import { useToggleCustomerFavourite } from "@/data/CUSTOMER/CustomerMutation";
+import { useCurrentUser } from "@/context/UserContext";
+import { sanitizeContentHtml } from "@/lib/sanitizeContentHtml";
+import { formatCurrency } from "@/lib/utilFunctions";
+import Loader from "@/components/common/Loader";
 
 type ProviderCard = {
   id: string;
+  serviceId: string;
   name: string;
-  category: Exclude<ServiceCategory, "All services">;
+  category: string;
   description: string;
   location: string;
   rating: number;
   reviews: number;
   startingPrice: number;
-  responseTime: string;
+  pricingType: string;
   initials: string;
   availableToday: boolean;
   verified: boolean;
+  imageUrl: string | null;
 };
 
-const categories: { label: ServiceCategory; icon: typeof Wrench }[] = [
-  { label: "All services", icon: Wrench },
-  { label: "Plumbing", icon: Droplet },
-  { label: "Electrical", icon: Zap },
-  { label: "Cleaning", icon: Sparkles },
-  { label: "Painting", icon: Paintbrush },
-  { label: "Assembly", icon: Armchair },
-];
+const categoryIcon = (name: string) => {
+  const value = name.toLowerCase();
+  if (value.includes("plumb")) return Droplet;
+  if (value.includes("electric")) return Zap;
+  if (value.includes("clean")) return Sparkles;
+  if (value.includes("paint")) return Paintbrush;
+  if (value.includes("assembl")) return Armchair;
+  return Wrench;
+};
 
-const providers: ProviderCard[] = [
-  {
-    id: "provider-1",
-    name: "Jordan's Home Services",
-    category: "Plumbing",
-    description:
-      "From leaky faucets to full installations, get dependable plumbing help from a local pro.",
-    location: "Brooklyn, NY",
-    rating: 4.9,
-    reviews: 128,
-    startingPrice: 65,
-    responseTime: "Usually responds in 10 min",
-    initials: "JH",
-    availableToday: true,
-    verified: true,
-  },
-  {
-    id: "provider-2",
-    name: "Bright & Tidy",
-    category: "Cleaning",
-    description:
-      "A fresh, comfortable home with flexible one-time and recurring cleaning visits.",
-    location: "Manhattan, NY",
-    rating: 4.8,
-    reviews: 96,
-    startingPrice: 90,
-    responseTime: "Usually responds in 20 min",
-    initials: "BT",
-    availableToday: true,
-    verified: true,
-  },
-  {
-    id: "provider-3",
-    name: "Harbor Electric",
-    category: "Electrical",
-    description:
-      "Licensed help for lighting, wiring, switches, and everyday electrical repairs.",
-    location: "Queens, NY",
-    rating: 4.9,
-    reviews: 74,
-    startingPrice: 80,
-    responseTime: "Usually responds in 15 min",
-    initials: "HE",
-    availableToday: false,
-    verified: true,
-  },
-  {
-    id: "provider-4",
-    name: "Fresh Coat Studio",
-    category: "Painting",
-    description:
-      "Careful interior painting and touch-ups with a clean finish and clear estimates.",
-    location: "Brooklyn, NY",
-    rating: 4.7,
-    reviews: 58,
-    startingPrice: 120,
-    responseTime: "Usually responds in 30 min",
-    initials: "FC",
-    availableToday: true,
-    verified: true,
-  },
-  {
-    id: "provider-5",
-    name: "FixRight Assembly",
-    category: "Assembly",
-    description:
-      "Furniture assembly and wall mounting, handled carefully from start to finish.",
-    location: "Bronx, NY",
-    rating: 4.8,
-    reviews: 61,
-    startingPrice: 55,
-    responseTime: "Usually responds in 25 min",
-    initials: "FR",
-    availableToday: false,
-    verified: false,
-  },
-  {
-    id: "provider-6",
-    name: "NeatNest Cleaning",
-    category: "Cleaning",
-    description:
-      "Friendly neighborhood cleaners for kitchens, bathrooms, and whole-home resets.",
-    location: "Queens, NY",
-    rating: 4.6,
-    reviews: 43,
-    startingPrice: 75,
-    responseTime: "Usually responds in 1 hour",
-    initials: "NN",
-    availableToday: true,
-    verified: true,
-  },
-];
+const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "NF";
 
 export default function UserLiveFeed() {
+  const navigate = useNavigate();
+  const { currentUser } = useCurrentUser();
+  const {
+    data: serviceData = [],
+    isLoading: servicesLoading,
+  } = useListProviderServices();
+  const favouritesQuery = useCustomerFavourites(currentUser?.id);
+  const toggleFavourite = useToggleCustomerFavourite();
+  const { data: homepageContent = [] } = usePublishedCustomerContent();
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
-  const [selectedCategory, setSelectedCategory] =
-    useState<ServiceCategory>("All services");
+  const [selectedCategory, setSelectedCategory] = useState("All services");
   const [availableTodayOnly, setAvailableTodayOnly] = useState(false);
-  const [savedProviders, setSavedProviders] = useState<string[]>([
-    "provider-2",
-  ]);
+  const providers = useMemo<ProviderCard[]>(
+    () =>
+      serviceData
+        .filter(
+          (service) =>
+            service?.isActive &&
+            service.provider?.verificationStatus === "APPROVED",
+        )
+        .map((service) => ({
+          id: service.providerId,
+          serviceId: service.id,
+          name: service.provider?.businessName || "NearFix provider",
+          category: service.category,
+          description: service.description || "Contact this provider for service details.",
+          location: service.provider?.serviceArea || "Service area not provided",
+          rating: service.averageRating,
+          reviews: service.reviewCount,
+          startingPrice: service.price,
+          pricingType: service.pricingType || "PER_TASK",
+          initials: initials(service.provider?.businessName || "NearFix provider"),
+          availableToday: service.provider?.availabilityStatus === "ONLINE",
+          verified: true,
+          imageUrl: service.imageUrl,
+        })),
+    [serviceData],
+  );
+  const savedProviders = new Set((favouritesQuery.data ?? []).map((item) => item.id));
+  const categories = useMemo(
+    () => [
+      { label: "All services", icon: Wrench },
+      ...[...new Set(providers.map(({ category }) => category))].map((label) => ({
+        label,
+        icon: categoryIcon(label),
+      })),
+    ],
+    [providers],
+  );
 
   const filteredProviders = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -180,14 +140,11 @@ export default function UserLiveFeed() {
         matchesAvailability
       );
     });
-  }, [availableTodayOnly, location, search, selectedCategory]);
+  }, [availableTodayOnly, location, providers, search, selectedCategory]);
 
   const toggleSaved = (providerId: string) => {
-    setSavedProviders((current) =>
-      current.includes(providerId)
-        ? current.filter((id) => id !== providerId)
-        : [...current, providerId],
-    );
+    if (currentUser?.id)
+      void toggleFavourite.mutate({ userId: currentUser.id, providerId });
   };
 
   return (
@@ -239,6 +196,38 @@ export default function UserLiveFeed() {
           </a>
         </div>
       </header>
+
+      {homepageContent
+        .filter((item) => item.placement === "HOMEPAGE_BANNER")
+        .map((item) => (
+          <HomepageBanner key={item.id} item={item} />
+        ))}
+
+      {homepageContent
+        .filter((item) => item.placement === "HOMEPAGE_CONTENT")
+        .map((item) => (
+          <article
+            key={item.id}
+            className="rounded-2xl border border-line bg-[var(--panel)] p-5 shadow-[var(--shadow)] md:p-7"
+          >
+            <h2 className="text-xl font-semibold tracking-tight">
+              {item.title}
+            </h2>
+            {item.summary && (
+              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+                {item.summary}
+              </p>
+            )}
+            {item.bodyHtml && (
+              <div
+                className="prose mt-4 max-w-none text-sm leading-6 text-[var(--text)]"
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeContentHtml(item.bodyHtml),
+                }}
+              />
+            )}
+          </article>
+        ))}
 
       <section aria-labelledby="categories-heading">
         <div className="mb-3 flex items-center justify-between">
@@ -304,7 +293,9 @@ export default function UserLiveFeed() {
           </button>
         </div>
 
-        {filteredProviders.length === 0 ? (
+        {servicesLoading ? (
+          <Loader label="Loading local services..." />
+        ) : filteredProviders.length === 0 ? (
           <div className="rounded-2xl border border-line bg-[var(--panel)] px-5 py-12 text-center">
             <Wrench className="mx-auto text-primary" size={24} />
             <h3 className="mt-3 font-semibold">No pros match your search</h3>
@@ -315,16 +306,27 @@ export default function UserLiveFeed() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filteredProviders.map((provider) => {
-              const isSaved = savedProviders.includes(provider.id);
+              const isSaved = savedProviders.has(provider.id);
 
               return (
                 <article
                   key={provider.id}
-                  className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-[var(--panel)] shadow-[var(--shadow)]"
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => navigate(`/service-listing/${encodeURIComponent(provider.serviceId)}`)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      navigate(`/service-listing/${encodeURIComponent(provider.serviceId)}`);
+                    }
+                  }}
+                  className="flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-[var(--panel)] shadow-[var(--shadow)] focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <div className="flex min-h-[88px] items-center gap-3 bg-panel-soft px-3 py-3">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-[var(--panel)] text-sm font-semibold text-primary shadow-sm">
-                      {provider.initials}
+                      {provider.imageUrl ? (
+                        <img src={provider.imageUrl} alt="" className="h-full w-full rounded-2xl object-cover" />
+                      ) : provider.initials}
                     </span>
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                       {provider.verified && (
@@ -345,7 +347,11 @@ export default function UserLiveFeed() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => toggleSaved(provider.id)}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        toggleSaved(provider.id);
+                      }}
+                      onKeyDown={(event) => event.stopPropagation()}
                       aria-label={
                         isSaved
                           ? `Remove ${provider.name} from favourites`
@@ -372,17 +378,13 @@ export default function UserLiveFeed() {
                           {provider.location}
                         </p>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold">
-                        <Star
-                          size={15}
-                          className="text-primary"
-                          fill="currentColor"
-                        />
-                        {provider.rating}
-                        <span className="font-normal text-[var(--muted)]">
-                          ({provider.reviews})
+                      {provider.reviews > 0 ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold">
+                          <Star size={15} className="text-primary" fill="currentColor" />
+                          {provider.rating.toFixed(1)}
+                          <span className="font-normal text-[var(--muted)]">({provider.reviews})</span>
                         </span>
-                      </span>
+                      ) : <span className="text-xs text-[var(--muted)]">New</span>}
                     </div>
 
                     <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-[var(--muted)]">
@@ -395,14 +397,14 @@ export default function UserLiveFeed() {
                           Starting from
                         </p>
                         <p className="mt-0.5 text-lg font-semibold">
-                          ${provider.startingPrice}
+                          {formatCurrency(provider.startingPrice)}
                         </p>
                       </div>
                       <span className="text-right text-xs text-[var(--muted)]">
                         <span className="block font-medium text-[var(--text)]">
                           {provider.category}
                         </span>
-                        {provider.responseTime}
+                        {provider.pricingType.replaceAll("_", " ").toLowerCase()}
                       </span>
                     </div>
                   </div>
@@ -413,9 +415,66 @@ export default function UserLiveFeed() {
         )}
       </section>
 
-      <p className="text-center text-xs text-[var(--muted)]">
-        Sample providers shown for the live feed prototype.
-      </p>
     </section>
+  );
+}
+
+function HomepageBanner({
+  item,
+}: {
+  item: {
+    id: string;
+    title: string;
+    summary?: string | null;
+    bodyHtml?: string | null;
+    bannerImage?: string | null;
+  };
+}) {
+  const { data: imageUrl } = useQuery({
+    queryKey: ["content-banner-url", item.bannerImage ?? ""],
+    queryFn: () => getCustomerContentBannerUrl(item.bannerImage!),
+    enabled: Boolean(item.bannerImage),
+    staleTime: 45 * 60 * 1000,
+  });
+  return (
+    <article className="relative isolate overflow-hidden rounded-[26px] border border-line bg-panel-soft shadow-[var(--shadow)]">
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt=""
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+      )}
+      <div
+        className={`absolute inset-0 -z-10 ${imageUrl ? "bg-gradient-to-r from-black/80 via-black/55 to-black/10" : "bg-gradient-to-r from-primary/15 via-emerald-500/10 to-transparent"}`}
+      />
+      <div
+        className={`max-w-2xl space-y-3 p-6 md:p-9 ${imageUrl ? "text-white" : "text-[var(--text)]"}`}
+      >
+        <span
+          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${imageUrl ? "bg-white/15 text-white" : "bg-primary/10 text-primary"}`}
+        >
+          NearFix update
+        </span>
+        <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
+          {item.title}
+        </h2>
+        {item.summary && (
+          <p
+            className={`text-sm leading-6 md:text-base ${imageUrl ? "text-white/85" : "text-[var(--muted)]"}`}
+          >
+            {item.summary}
+          </p>
+        )}
+        {item.bodyHtml && (
+          <div
+            className={`prose max-w-none text-sm leading-6 ${imageUrl ? "prose-invert text-white/90" : "text-[var(--muted)]"}`}
+            dangerouslySetInnerHTML={{
+              __html: sanitizeContentHtml(item.bodyHtml),
+            }}
+          />
+        )}
+      </div>
+    </article>
   );
 }

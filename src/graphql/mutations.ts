@@ -8,14 +8,64 @@ type GeneratedMutation<InputType, OutputType> = string & {
   __generatedMutationOutput: OutputType;
 };
 
+export const createAdminAuditLog = /* GraphQL */ `mutation CreateAdminAuditLog(
+  $condition: ModelAdminAuditLogConditionInput
+  $input: CreateAdminAuditLogInput!
+) {
+  createAdminAuditLog(condition: $condition, input: $input) {
+    action
+    actorId
+    actorName
+    createdAt
+    entityId
+    entityName
+    entityType
+    id
+    ipAddress
+    metadata
+    newValues
+    oldValues
+    updatedAt
+    userAgent
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateAdminAuditLogMutationVariables,
+  APITypes.CreateAdminAuditLogMutation
+>;
+export const createAdminContent = /* GraphQL */ `mutation CreateAdminContent(
+  $condition: ModelAdminContentConditionInput
+  $input: CreateAdminContentInput!
+) {
+  createAdminContent(condition: $condition, input: $input) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    scheduledAt
+    status
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateAdminContentMutationVariables,
+  APITypes.CreateAdminContentMutation
+>;
 export const createBooking = /* GraphQL */ `mutation CreateBooking(
   $condition: ModelBookingConditionInput
   $input: CreateBookingInput!
 ) {
   createBooking(condition: $condition, input: $input) {
+    agreedPrice
     arrivedAt
     canceledBy
     canceledReason
+    changeStatus
     completedAt
     coordinates
     createdAt
@@ -23,6 +73,10 @@ export const createBooking = /* GraphQL */ `mutation CreateBooking(
     id
     location
     photos
+    proposalNote
+    proposedLocation
+    proposedPrice
+    proposedScheduledAt
     provider {
       CNICBackSide
       CNICFrontSide
@@ -44,15 +98,18 @@ export const createBooking = /* GraphQL */ `mutation CreateBooking(
     }
     providerId
     providerServiceId
+    providerUserId
     scheduledAt
     startedAt
     status
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -60,6 +117,7 @@ export const createBooking = /* GraphQL */ `mutation CreateBooking(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -70,6 +128,25 @@ export const createBooking = /* GraphQL */ `mutation CreateBooking(
 ` as GeneratedMutation<
   APITypes.CreateBookingMutationVariables,
   APITypes.CreateBookingMutation
+>;
+export const createBookingMessage = /* GraphQL */ `mutation CreateBookingMessage(
+  $condition: ModelBookingMessageConditionInput
+  $input: CreateBookingMessageInput!
+) {
+  createBookingMessage(condition: $condition, input: $input) {
+    bookingId
+    createdAt
+    id
+    message
+    recipientId
+    senderId
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateBookingMessageMutationVariables,
+  APITypes.CreateBookingMessageMutation
 >;
 export const createCategory = /* GraphQL */ `mutation CreateCategory(
   $condition: ModelCategoryConditionInput
@@ -88,6 +165,27 @@ export const createCategory = /* GraphQL */ `mutation CreateCategory(
   APITypes.CreateCategoryMutationVariables,
   APITypes.CreateCategoryMutation
 >;
+export const createCoupon = /* GraphQL */ `mutation CreateCoupon(
+  $condition: ModelCouponConditionInput
+  $input: CreateCouponInput!
+) {
+  createCoupon(condition: $condition, input: $input) {
+    code
+    createdAt
+    endsAt
+    id
+    isActive
+    maxRedemptions
+    percentOff
+    startsAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateCouponMutationVariables,
+  APITypes.CreateCouponMutation
+>;
 export const createFavourite = /* GraphQL */ `mutation CreateFavourite(
   $condition: ModelFavouriteConditionInput
   $input: CreateFavouriteInput!
@@ -96,13 +194,15 @@ export const createFavourite = /* GraphQL */ `mutation CreateFavourite(
     createdAt
     id
     owner
-    providerId
+    providerService
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -110,6 +210,7 @@ export const createFavourite = /* GraphQL */ `mutation CreateFavourite(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -121,8 +222,7 @@ export const createFavourite = /* GraphQL */ `mutation CreateFavourite(
   APITypes.CreateFavouriteMutationVariables,
   APITypes.CreateFavouriteMutation
 >;
-export const createMyProviderApplication =
-  /* GraphQL */ `mutation CreateMyProviderApplication(
+export const createMyProviderApplication = /* GraphQL */ `mutation CreateMyProviderApplication(
   $CNICBackSide: String
   $CNICFrontSide: String
   $CNICNAME: String
@@ -154,10 +254,12 @@ export const createMyProviderApplication =
     updatedAt
     userId
     users {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -165,6 +267,7 @@ export const createMyProviderApplication =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -172,11 +275,10 @@ export const createMyProviderApplication =
   }
 }
 ` as GeneratedMutation<
-    APITypes.CreateMyProviderApplicationMutationVariables,
-    APITypes.CreateMyProviderApplicationMutation
-  >;
-export const createNearFixProvider =
-  /* GraphQL */ `mutation CreateNearFixProvider(
+  APITypes.CreateMyProviderApplicationMutationVariables,
+  APITypes.CreateMyProviderApplicationMutation
+>;
+export const createNearFixProvider = /* GraphQL */ `mutation CreateNearFixProvider(
   $condition: ModelNearFixProviderConditionInput
   $input: CreateNearFixProviderInput!
 ) {
@@ -208,10 +310,12 @@ export const createNearFixProvider =
     }
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -219,6 +323,7 @@ export const createNearFixProvider =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -228,14 +333,15 @@ export const createNearFixProvider =
   }
 }
 ` as GeneratedMutation<
-    APITypes.CreateNearFixProviderMutationVariables,
-    APITypes.CreateNearFixProviderMutation
-  >;
+  APITypes.CreateNearFixProviderMutationVariables,
+  APITypes.CreateNearFixProviderMutation
+>;
 export const createNearFixUser = /* GraphQL */ `mutation CreateNearFixUser(
   $condition: ModelNearFixUserConditionInput
   $input: CreateNearFixUserInput!
 ) {
   createNearFixUser(condition: $condition, input: $input) {
+    activeRole
     bookings {
       nextToken
       __typename
@@ -248,6 +354,7 @@ export const createNearFixUser = /* GraphQL */ `mutation CreateNearFixUser(
     }
     id
     isPhoneVerified
+    language
     location
     name
     notifications {
@@ -302,6 +409,7 @@ export const createNearFixUser = /* GraphQL */ `mutation CreateNearFixUser(
       nextToken
       __typename
     }
+    theme
     updatedAt
     warnings {
       nextToken
@@ -323,15 +431,16 @@ export const createNotification = /* GraphQL */ `mutation CreateNotification(
     description
     id
     isRead
-    owner
     providerId
     title
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -339,6 +448,7 @@ export const createNotification = /* GraphQL */ `mutation CreateNotification(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -350,8 +460,7 @@ export const createNotification = /* GraphQL */ `mutation CreateNotification(
   APITypes.CreateNotificationMutationVariables,
   APITypes.CreateNotificationMutation
 >;
-export const createProviderApplication =
-  /* GraphQL */ `mutation CreateProviderApplication(
+export const createProviderApplication = /* GraphQL */ `mutation CreateProviderApplication(
   $condition: ModelProviderApplicationConditionInput
   $input: CreateProviderApplicationInput!
 ) {
@@ -370,10 +479,12 @@ export const createProviderApplication =
     updatedAt
     userId
     users {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -381,6 +492,7 @@ export const createProviderApplication =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -388,15 +500,15 @@ export const createProviderApplication =
   }
 }
 ` as GeneratedMutation<
-    APITypes.CreateProviderApplicationMutationVariables,
-    APITypes.CreateProviderApplicationMutation
-  >;
-export const createProviderService =
-  /* GraphQL */ `mutation CreateProviderService(
+  APITypes.CreateProviderApplicationMutationVariables,
+  APITypes.CreateProviderApplicationMutation
+>;
+export const createProviderService = /* GraphQL */ `mutation CreateProviderService(
   $condition: ModelProviderServiceConditionInput
   $input: CreateProviderServiceInput!
 ) {
   createProviderService(condition: $condition, input: $input) {
+    ProductImages
     category
     createdAt
     description
@@ -404,6 +516,7 @@ export const createProviderService =
     isActive
     owner
     price
+    pricingType
     provider {
       CNICBackSide
       CNICFrontSide
@@ -429,9 +542,31 @@ export const createProviderService =
   }
 }
 ` as GeneratedMutation<
-    APITypes.CreateProviderServiceMutationVariables,
-    APITypes.CreateProviderServiceMutation
-  >;
+  APITypes.CreateProviderServiceMutationVariables,
+  APITypes.CreateProviderServiceMutation
+>;
+export const createPublishedContent = /* GraphQL */ `mutation CreatePublishedContent(
+  $condition: ModelPublishedContentConditionInput
+  $input: CreatePublishedContentInput!
+) {
+  createPublishedContent(condition: $condition, input: $input) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    publishedAt
+    sourceId
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreatePublishedContentMutationVariables,
+  APITypes.CreatePublishedContentMutation
+>;
 export const createReviews = /* GraphQL */ `mutation CreateReviews(
   $condition: ModelReviewsConditionInput
   $input: CreateReviewsInput!
@@ -466,10 +601,12 @@ export const createReviews = /* GraphQL */ `mutation CreateReviews(
     type
     updatedAt
     userReview {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -477,6 +614,7 @@ export const createReviews = /* GraphQL */ `mutation CreateReviews(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -505,10 +643,12 @@ export const createSupport = /* GraphQL */ `mutation CreateSupport(
     submitterRole
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -516,6 +656,7 @@ export const createSupport = /* GraphQL */ `mutation CreateSupport(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -540,10 +681,12 @@ export const createWarning = /* GraphQL */ `mutation CreateWarning(
     supportId
     updatedAt
     userWarnngs {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -551,6 +694,7 @@ export const createWarning = /* GraphQL */ `mutation CreateWarning(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -561,14 +705,64 @@ export const createWarning = /* GraphQL */ `mutation CreateWarning(
   APITypes.CreateWarningMutationVariables,
   APITypes.CreateWarningMutation
 >;
+export const deleteAdminAuditLog = /* GraphQL */ `mutation DeleteAdminAuditLog(
+  $condition: ModelAdminAuditLogConditionInput
+  $input: DeleteAdminAuditLogInput!
+) {
+  deleteAdminAuditLog(condition: $condition, input: $input) {
+    action
+    actorId
+    actorName
+    createdAt
+    entityId
+    entityName
+    entityType
+    id
+    ipAddress
+    metadata
+    newValues
+    oldValues
+    updatedAt
+    userAgent
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteAdminAuditLogMutationVariables,
+  APITypes.DeleteAdminAuditLogMutation
+>;
+export const deleteAdminContent = /* GraphQL */ `mutation DeleteAdminContent(
+  $condition: ModelAdminContentConditionInput
+  $input: DeleteAdminContentInput!
+) {
+  deleteAdminContent(condition: $condition, input: $input) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    scheduledAt
+    status
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteAdminContentMutationVariables,
+  APITypes.DeleteAdminContentMutation
+>;
 export const deleteBooking = /* GraphQL */ `mutation DeleteBooking(
   $condition: ModelBookingConditionInput
   $input: DeleteBookingInput!
 ) {
   deleteBooking(condition: $condition, input: $input) {
+    agreedPrice
     arrivedAt
     canceledBy
     canceledReason
+    changeStatus
     completedAt
     coordinates
     createdAt
@@ -576,6 +770,10 @@ export const deleteBooking = /* GraphQL */ `mutation DeleteBooking(
     id
     location
     photos
+    proposalNote
+    proposedLocation
+    proposedPrice
+    proposedScheduledAt
     provider {
       CNICBackSide
       CNICFrontSide
@@ -597,15 +795,18 @@ export const deleteBooking = /* GraphQL */ `mutation DeleteBooking(
     }
     providerId
     providerServiceId
+    providerUserId
     scheduledAt
     startedAt
     status
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -613,6 +814,7 @@ export const deleteBooking = /* GraphQL */ `mutation DeleteBooking(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -623,6 +825,25 @@ export const deleteBooking = /* GraphQL */ `mutation DeleteBooking(
 ` as GeneratedMutation<
   APITypes.DeleteBookingMutationVariables,
   APITypes.DeleteBookingMutation
+>;
+export const deleteBookingMessage = /* GraphQL */ `mutation DeleteBookingMessage(
+  $condition: ModelBookingMessageConditionInput
+  $input: DeleteBookingMessageInput!
+) {
+  deleteBookingMessage(condition: $condition, input: $input) {
+    bookingId
+    createdAt
+    id
+    message
+    recipientId
+    senderId
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteBookingMessageMutationVariables,
+  APITypes.DeleteBookingMessageMutation
 >;
 export const deleteCategory = /* GraphQL */ `mutation DeleteCategory(
   $condition: ModelCategoryConditionInput
@@ -641,6 +862,27 @@ export const deleteCategory = /* GraphQL */ `mutation DeleteCategory(
   APITypes.DeleteCategoryMutationVariables,
   APITypes.DeleteCategoryMutation
 >;
+export const deleteCoupon = /* GraphQL */ `mutation DeleteCoupon(
+  $condition: ModelCouponConditionInput
+  $input: DeleteCouponInput!
+) {
+  deleteCoupon(condition: $condition, input: $input) {
+    code
+    createdAt
+    endsAt
+    id
+    isActive
+    maxRedemptions
+    percentOff
+    startsAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteCouponMutationVariables,
+  APITypes.DeleteCouponMutation
+>;
 export const deleteFavourite = /* GraphQL */ `mutation DeleteFavourite(
   $condition: ModelFavouriteConditionInput
   $input: DeleteFavouriteInput!
@@ -649,13 +891,15 @@ export const deleteFavourite = /* GraphQL */ `mutation DeleteFavourite(
     createdAt
     id
     owner
-    providerId
+    providerService
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -663,6 +907,7 @@ export const deleteFavourite = /* GraphQL */ `mutation DeleteFavourite(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -674,8 +919,7 @@ export const deleteFavourite = /* GraphQL */ `mutation DeleteFavourite(
   APITypes.DeleteFavouriteMutationVariables,
   APITypes.DeleteFavouriteMutation
 >;
-export const deleteNearFixProvider =
-  /* GraphQL */ `mutation DeleteNearFixProvider(
+export const deleteNearFixProvider = /* GraphQL */ `mutation DeleteNearFixProvider(
   $condition: ModelNearFixProviderConditionInput
   $input: DeleteNearFixProviderInput!
 ) {
@@ -707,10 +951,12 @@ export const deleteNearFixProvider =
     }
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -718,6 +964,7 @@ export const deleteNearFixProvider =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -727,14 +974,15 @@ export const deleteNearFixProvider =
   }
 }
 ` as GeneratedMutation<
-    APITypes.DeleteNearFixProviderMutationVariables,
-    APITypes.DeleteNearFixProviderMutation
-  >;
+  APITypes.DeleteNearFixProviderMutationVariables,
+  APITypes.DeleteNearFixProviderMutation
+>;
 export const deleteNearFixUser = /* GraphQL */ `mutation DeleteNearFixUser(
   $condition: ModelNearFixUserConditionInput
   $input: DeleteNearFixUserInput!
 ) {
   deleteNearFixUser(condition: $condition, input: $input) {
+    activeRole
     bookings {
       nextToken
       __typename
@@ -747,6 +995,7 @@ export const deleteNearFixUser = /* GraphQL */ `mutation DeleteNearFixUser(
     }
     id
     isPhoneVerified
+    language
     location
     name
     notifications {
@@ -801,6 +1050,7 @@ export const deleteNearFixUser = /* GraphQL */ `mutation DeleteNearFixUser(
       nextToken
       __typename
     }
+    theme
     updatedAt
     warnings {
       nextToken
@@ -822,15 +1072,16 @@ export const deleteNotification = /* GraphQL */ `mutation DeleteNotification(
     description
     id
     isRead
-    owner
     providerId
     title
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -838,6 +1089,7 @@ export const deleteNotification = /* GraphQL */ `mutation DeleteNotification(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -849,8 +1101,7 @@ export const deleteNotification = /* GraphQL */ `mutation DeleteNotification(
   APITypes.DeleteNotificationMutationVariables,
   APITypes.DeleteNotificationMutation
 >;
-export const deleteProviderApplication =
-  /* GraphQL */ `mutation DeleteProviderApplication(
+export const deleteProviderApplication = /* GraphQL */ `mutation DeleteProviderApplication(
   $condition: ModelProviderApplicationConditionInput
   $input: DeleteProviderApplicationInput!
 ) {
@@ -869,10 +1120,12 @@ export const deleteProviderApplication =
     updatedAt
     userId
     users {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -880,6 +1133,7 @@ export const deleteProviderApplication =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -887,15 +1141,15 @@ export const deleteProviderApplication =
   }
 }
 ` as GeneratedMutation<
-    APITypes.DeleteProviderApplicationMutationVariables,
-    APITypes.DeleteProviderApplicationMutation
-  >;
-export const deleteProviderService =
-  /* GraphQL */ `mutation DeleteProviderService(
+  APITypes.DeleteProviderApplicationMutationVariables,
+  APITypes.DeleteProviderApplicationMutation
+>;
+export const deleteProviderService = /* GraphQL */ `mutation DeleteProviderService(
   $condition: ModelProviderServiceConditionInput
   $input: DeleteProviderServiceInput!
 ) {
   deleteProviderService(condition: $condition, input: $input) {
+    ProductImages
     category
     createdAt
     description
@@ -903,6 +1157,7 @@ export const deleteProviderService =
     isActive
     owner
     price
+    pricingType
     provider {
       CNICBackSide
       CNICFrontSide
@@ -928,9 +1183,31 @@ export const deleteProviderService =
   }
 }
 ` as GeneratedMutation<
-    APITypes.DeleteProviderServiceMutationVariables,
-    APITypes.DeleteProviderServiceMutation
-  >;
+  APITypes.DeleteProviderServiceMutationVariables,
+  APITypes.DeleteProviderServiceMutation
+>;
+export const deletePublishedContent = /* GraphQL */ `mutation DeletePublishedContent(
+  $condition: ModelPublishedContentConditionInput
+  $input: DeletePublishedContentInput!
+) {
+  deletePublishedContent(condition: $condition, input: $input) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    publishedAt
+    sourceId
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeletePublishedContentMutationVariables,
+  APITypes.DeletePublishedContentMutation
+>;
 export const deleteReviews = /* GraphQL */ `mutation DeleteReviews(
   $condition: ModelReviewsConditionInput
   $input: DeleteReviewsInput!
@@ -965,10 +1242,12 @@ export const deleteReviews = /* GraphQL */ `mutation DeleteReviews(
     type
     updatedAt
     userReview {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -976,6 +1255,7 @@ export const deleteReviews = /* GraphQL */ `mutation DeleteReviews(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1004,10 +1284,12 @@ export const deleteSupport = /* GraphQL */ `mutation DeleteSupport(
     submitterRole
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1015,6 +1297,7 @@ export const deleteSupport = /* GraphQL */ `mutation DeleteSupport(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1039,10 +1322,12 @@ export const deleteWarning = /* GraphQL */ `mutation DeleteWarning(
     supportId
     updatedAt
     userWarnngs {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1050,6 +1335,7 @@ export const deleteWarning = /* GraphQL */ `mutation DeleteWarning(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1067,14 +1353,149 @@ export const ensureUser = /* GraphQL */ `mutation EnsureUser {
   APITypes.EnsureUserMutationVariables,
   APITypes.EnsureUserMutation
 >;
+export const recordAdminAuditLog = /* GraphQL */ `mutation RecordAdminAuditLog(
+  $action: String!
+  $entityId: String!
+  $entityName: String!
+  $entityType: String!
+  $metadata: String
+  $newValues: String
+  $oldValues: String
+) {
+  recordAdminAuditLog(
+    action: $action
+    entityId: $entityId
+    entityName: $entityName
+    entityType: $entityType
+    metadata: $metadata
+    newValues: $newValues
+    oldValues: $oldValues
+  ) {
+    action
+    actorId
+    actorName
+    createdAt
+    entityId
+    entityName
+    entityType
+    id
+    ipAddress
+    metadata
+    newValues
+    oldValues
+    updatedAt
+    userAgent
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.RecordAdminAuditLogMutationVariables,
+  APITypes.RecordAdminAuditLogMutation
+>;
+export const reviewProviderApplication = /* GraphQL */ `mutation ReviewProviderApplication(
+  $applicationId: ID!
+  $applicationStatus: ApplicationStatus!
+) {
+  reviewProviderApplication(
+    applicationId: $applicationId
+    applicationStatus: $applicationStatus
+  ) {
+    CNICBackSide
+    CNICFrontSide
+    CNICNAME
+    CNICNumber
+    applicationStatus
+    businessName
+    createdAt
+    id
+    owner
+    selfie
+    serviceArea
+    updatedAt
+    userId
+    users {
+      activeRole
+      createdAt
+      email
+      id
+      isPhoneVerified
+      language
+      location
+      name
+      owner
+      phone
+      profileImage
+      pushToken
+      status
+      theme
+      updatedAt
+      __typename
+    }
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.ReviewProviderApplicationMutationVariables,
+  APITypes.ReviewProviderApplicationMutation
+>;
+export const updateAdminAuditLog = /* GraphQL */ `mutation UpdateAdminAuditLog(
+  $condition: ModelAdminAuditLogConditionInput
+  $input: UpdateAdminAuditLogInput!
+) {
+  updateAdminAuditLog(condition: $condition, input: $input) {
+    action
+    actorId
+    actorName
+    createdAt
+    entityId
+    entityName
+    entityType
+    id
+    ipAddress
+    metadata
+    newValues
+    oldValues
+    updatedAt
+    userAgent
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateAdminAuditLogMutationVariables,
+  APITypes.UpdateAdminAuditLogMutation
+>;
+export const updateAdminContent = /* GraphQL */ `mutation UpdateAdminContent(
+  $condition: ModelAdminContentConditionInput
+  $input: UpdateAdminContentInput!
+) {
+  updateAdminContent(condition: $condition, input: $input) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    scheduledAt
+    status
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateAdminContentMutationVariables,
+  APITypes.UpdateAdminContentMutation
+>;
 export const updateBooking = /* GraphQL */ `mutation UpdateBooking(
   $condition: ModelBookingConditionInput
   $input: UpdateBookingInput!
 ) {
   updateBooking(condition: $condition, input: $input) {
+    agreedPrice
     arrivedAt
     canceledBy
     canceledReason
+    changeStatus
     completedAt
     coordinates
     createdAt
@@ -1082,6 +1503,10 @@ export const updateBooking = /* GraphQL */ `mutation UpdateBooking(
     id
     location
     photos
+    proposalNote
+    proposedLocation
+    proposedPrice
+    proposedScheduledAt
     provider {
       CNICBackSide
       CNICFrontSide
@@ -1103,15 +1528,18 @@ export const updateBooking = /* GraphQL */ `mutation UpdateBooking(
     }
     providerId
     providerServiceId
+    providerUserId
     scheduledAt
     startedAt
     status
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1119,6 +1547,7 @@ export const updateBooking = /* GraphQL */ `mutation UpdateBooking(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1129,6 +1558,25 @@ export const updateBooking = /* GraphQL */ `mutation UpdateBooking(
 ` as GeneratedMutation<
   APITypes.UpdateBookingMutationVariables,
   APITypes.UpdateBookingMutation
+>;
+export const updateBookingMessage = /* GraphQL */ `mutation UpdateBookingMessage(
+  $condition: ModelBookingMessageConditionInput
+  $input: UpdateBookingMessageInput!
+) {
+  updateBookingMessage(condition: $condition, input: $input) {
+    bookingId
+    createdAt
+    id
+    message
+    recipientId
+    senderId
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateBookingMessageMutationVariables,
+  APITypes.UpdateBookingMessageMutation
 >;
 export const updateCategory = /* GraphQL */ `mutation UpdateCategory(
   $condition: ModelCategoryConditionInput
@@ -1147,6 +1595,27 @@ export const updateCategory = /* GraphQL */ `mutation UpdateCategory(
   APITypes.UpdateCategoryMutationVariables,
   APITypes.UpdateCategoryMutation
 >;
+export const updateCoupon = /* GraphQL */ `mutation UpdateCoupon(
+  $condition: ModelCouponConditionInput
+  $input: UpdateCouponInput!
+) {
+  updateCoupon(condition: $condition, input: $input) {
+    code
+    createdAt
+    endsAt
+    id
+    isActive
+    maxRedemptions
+    percentOff
+    startsAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateCouponMutationVariables,
+  APITypes.UpdateCouponMutation
+>;
 export const updateFavourite = /* GraphQL */ `mutation UpdateFavourite(
   $condition: ModelFavouriteConditionInput
   $input: UpdateFavouriteInput!
@@ -1155,13 +1624,15 @@ export const updateFavourite = /* GraphQL */ `mutation UpdateFavourite(
     createdAt
     id
     owner
-    providerId
+    providerService
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1169,6 +1640,7 @@ export const updateFavourite = /* GraphQL */ `mutation UpdateFavourite(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1180,8 +1652,74 @@ export const updateFavourite = /* GraphQL */ `mutation UpdateFavourite(
   APITypes.UpdateFavouriteMutationVariables,
   APITypes.UpdateFavouriteMutation
 >;
-export const updateNearFixProvider =
-  /* GraphQL */ `mutation UpdateNearFixProvider(
+export const updateMyProviderProfile = /* GraphQL */ `mutation UpdateMyProviderProfile(
+  $availabilityStatus: AvailabilityStatus
+  $bio: String
+  $businessName: String!
+  $experience: String
+  $serviceArea: String!
+) {
+  updateMyProviderProfile(
+    availabilityStatus: $availabilityStatus
+    bio: $bio
+    businessName: $businessName
+    experience: $experience
+    serviceArea: $serviceArea
+  ) {
+    CNICBackSide
+    CNICFrontSide
+    CNICNAME
+    CNICNumber
+    availabilityStatus
+    bio
+    bookings {
+      nextToken
+      __typename
+    }
+    businessName
+    createdAt
+    experience
+    id
+    owner
+    reviews {
+      nextToken
+      __typename
+    }
+    selfie
+    serviceArea
+    services {
+      nextToken
+      __typename
+    }
+    updatedAt
+    user {
+      activeRole
+      createdAt
+      email
+      id
+      isPhoneVerified
+      language
+      location
+      name
+      owner
+      phone
+      profileImage
+      pushToken
+      status
+      theme
+      updatedAt
+      __typename
+    }
+    userId
+    verificationStatus
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateMyProviderProfileMutationVariables,
+  APITypes.UpdateMyProviderProfileMutation
+>;
+export const updateNearFixProvider = /* GraphQL */ `mutation UpdateNearFixProvider(
   $condition: ModelNearFixProviderConditionInput
   $input: UpdateNearFixProviderInput!
 ) {
@@ -1213,10 +1751,12 @@ export const updateNearFixProvider =
     }
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1224,6 +1764,7 @@ export const updateNearFixProvider =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1233,14 +1774,15 @@ export const updateNearFixProvider =
   }
 }
 ` as GeneratedMutation<
-    APITypes.UpdateNearFixProviderMutationVariables,
-    APITypes.UpdateNearFixProviderMutation
-  >;
+  APITypes.UpdateNearFixProviderMutationVariables,
+  APITypes.UpdateNearFixProviderMutation
+>;
 export const updateNearFixUser = /* GraphQL */ `mutation UpdateNearFixUser(
   $condition: ModelNearFixUserConditionInput
   $input: UpdateNearFixUserInput!
 ) {
   updateNearFixUser(condition: $condition, input: $input) {
+    activeRole
     bookings {
       nextToken
       __typename
@@ -1253,6 +1795,7 @@ export const updateNearFixUser = /* GraphQL */ `mutation UpdateNearFixUser(
     }
     id
     isPhoneVerified
+    language
     location
     name
     notifications {
@@ -1307,6 +1850,7 @@ export const updateNearFixUser = /* GraphQL */ `mutation UpdateNearFixUser(
       nextToken
       __typename
     }
+    theme
     updatedAt
     warnings {
       nextToken
@@ -1328,15 +1872,16 @@ export const updateNotification = /* GraphQL */ `mutation UpdateNotification(
     description
     id
     isRead
-    owner
     providerId
     title
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1344,6 +1889,7 @@ export const updateNotification = /* GraphQL */ `mutation UpdateNotification(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1355,8 +1901,7 @@ export const updateNotification = /* GraphQL */ `mutation UpdateNotification(
   APITypes.UpdateNotificationMutationVariables,
   APITypes.UpdateNotificationMutation
 >;
-export const updateProviderApplication =
-  /* GraphQL */ `mutation UpdateProviderApplication(
+export const updateProviderApplication = /* GraphQL */ `mutation UpdateProviderApplication(
   $condition: ModelProviderApplicationConditionInput
   $input: UpdateProviderApplicationInput!
 ) {
@@ -1375,10 +1920,12 @@ export const updateProviderApplication =
     updatedAt
     userId
     users {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1386,6 +1933,7 @@ export const updateProviderApplication =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1393,15 +1941,15 @@ export const updateProviderApplication =
   }
 }
 ` as GeneratedMutation<
-    APITypes.UpdateProviderApplicationMutationVariables,
-    APITypes.UpdateProviderApplicationMutation
-  >;
-export const updateProviderService =
-  /* GraphQL */ `mutation UpdateProviderService(
+  APITypes.UpdateProviderApplicationMutationVariables,
+  APITypes.UpdateProviderApplicationMutation
+>;
+export const updateProviderService = /* GraphQL */ `mutation UpdateProviderService(
   $condition: ModelProviderServiceConditionInput
   $input: UpdateProviderServiceInput!
 ) {
   updateProviderService(condition: $condition, input: $input) {
+    ProductImages
     category
     createdAt
     description
@@ -1409,6 +1957,7 @@ export const updateProviderService =
     isActive
     owner
     price
+    pricingType
     provider {
       CNICBackSide
       CNICFrontSide
@@ -1434,9 +1983,31 @@ export const updateProviderService =
   }
 }
 ` as GeneratedMutation<
-    APITypes.UpdateProviderServiceMutationVariables,
-    APITypes.UpdateProviderServiceMutation
-  >;
+  APITypes.UpdateProviderServiceMutationVariables,
+  APITypes.UpdateProviderServiceMutation
+>;
+export const updatePublishedContent = /* GraphQL */ `mutation UpdatePublishedContent(
+  $condition: ModelPublishedContentConditionInput
+  $input: UpdatePublishedContentInput!
+) {
+  updatePublishedContent(condition: $condition, input: $input) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    publishedAt
+    sourceId
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdatePublishedContentMutationVariables,
+  APITypes.UpdatePublishedContentMutation
+>;
 export const updateReviews = /* GraphQL */ `mutation UpdateReviews(
   $condition: ModelReviewsConditionInput
   $input: UpdateReviewsInput!
@@ -1471,10 +2042,12 @@ export const updateReviews = /* GraphQL */ `mutation UpdateReviews(
     type
     updatedAt
     userReview {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1482,6 +2055,7 @@ export const updateReviews = /* GraphQL */ `mutation UpdateReviews(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1510,10 +2084,12 @@ export const updateSupport = /* GraphQL */ `mutation UpdateSupport(
     submitterRole
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1521,6 +2097,7 @@ export const updateSupport = /* GraphQL */ `mutation UpdateSupport(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -1545,10 +2122,12 @@ export const updateWarning = /* GraphQL */ `mutation UpdateWarning(
     supportId
     updatedAt
     userWarnngs {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -1556,6 +2135,7 @@ export const updateWarning = /* GraphQL */ `mutation UpdateWarning(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }

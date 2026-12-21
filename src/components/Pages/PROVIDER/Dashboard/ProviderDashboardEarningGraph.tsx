@@ -14,6 +14,7 @@ import { formatCurrency, formatProviderDate } from "@/lib/utilFunctions";
 type DashboardBooking = {
   id: string;
   providerServiceId: string;
+  agreedPrice?: number | null;
   status?: string | null;
   scheduledAt?: string | null;
   createdAt: string;
@@ -123,8 +124,8 @@ function ProviderDashboardEarningGraph({
           </ResponsiveContainer>
         </div>
         <p className="px-5 pb-4 text-xs text-[var(--muted)]">
-          Estimates use the current listed service price. Actual payment records
-          are not available yet.
+          Estimates use the fare agreed for each booking. Payment transfer
+          records are not available yet.
         </p>
       </section>
 

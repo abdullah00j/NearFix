@@ -15,6 +15,7 @@ import {
 import { useAdminDocumentUrl } from "@/data/ADMIN/AdminQueries";
 import { useUserProfileImageUrl } from "@/data/userQueries";
 import type { ProviderApplication } from "@/data/ADMIN/AdminTypes";
+import Loader from "@/components/common/Loader";
 
 export type { ProviderApplication } from "@/data/ADMIN/AdminTypes";
 
@@ -100,30 +101,11 @@ const DocumentCard = ({
     );
   }
 
-  if (documentQuery.error) {
-    return (
-      <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4">
-        <p className="text-sm font-medium text-rose-700 dark:text-rose-300">
-          {title}
-        </p>
-        <p className="mt-2 text-sm text-rose-700 dark:text-rose-300">
-          {documentQuery.error instanceof Error
-            ? documentQuery.error.message
-            : "Unable to load document."}
-        </p>
-      </div>
-    );
-  }
-
   if (!documentQuery.data) {
     return (
       <div className="rounded-xl border border-[var(--line)] p-4">
         <p className="text-sm font-medium text-[var(--text)]">{title}</p>
-        <p className="mt-2 text-sm text-[var(--muted)]">
-          {documentQuery.isLoading
-            ? "Loading document..."
-            : "Unable to load document."}
-        </p>
+        {documentQuery.isLoading && <Loader label="Loading document..." />}
       </div>
     );
   }

@@ -7,6 +7,8 @@ import {
   CreditCard,
   History,
   LayoutDashboard,
+  LifeBuoy,
+  MapPin,
   Radio,
   Settings,
   ShieldCheck,
@@ -80,6 +82,11 @@ const UserSideBar = {
       path: "/profile",
       icon: UserRound,
     },
+    {
+      name: "Support",
+      path: "/support",
+      icon: LifeBuoy,
+    },
   ],
 };
 
@@ -91,7 +98,7 @@ const ProviderSideBar = {
       icon: LayoutDashboard,
     },
     {
-      name: "ProviderLiveFeed",
+      name: "Live feed",
       path: "/provider/provider-feed",
       icon: Radio,
     },
@@ -121,6 +128,11 @@ const ProviderSideBar = {
       icon: Briefcase,
     },
     {
+      name: "Profile setup",
+      path: "/provider/registration",
+      icon: UserRound,
+    },
+    {
       name: "Earnings",
       path: "/provider/earnings",
       icon: Wallet,
@@ -143,6 +155,11 @@ const ProviderSideBar = {
       path: "/profile",
       icon: UserRound,
     },
+    {
+      name: "Support",
+      path: "/support",
+      icon: LifeBuoy,
+    },
   ],
 };
 
@@ -153,6 +170,9 @@ const AdminSideBar = {
       path: "/admin",
       icon: LayoutDashboard,
     },
+    { name: "Bookings", path: "/admin/bookings", icon: CalendarDays },
+    { name: "Live Dispatch", path: "/admin/dispatch", icon: Activity },
+    { name: "Disputes & Refunds", path: "/admin/disputes", icon: ShieldCheck },
     {
       name: "Payments",
       path: "/admin/payments",
@@ -163,6 +183,7 @@ const AdminSideBar = {
       path: "/admin/service-management",
       icon: Wrench,
     },
+    { name: "Service Areas", path: "/admin/areas", icon: MapPin },
     {
       name: "Category Management",
       path: "/admin/category-management",
@@ -173,11 +194,18 @@ const AdminSideBar = {
       path: "/admin/customer-management",
       icon: UsersRound,
     },
+    { name: "Providers", path: "/admin/providers", icon: Store },
     {
       name: "Notifications",
       path: "/admin/notifications",
       icon: Bell,
     },
+    { name: "Commission & Payouts", path: "/admin/payouts", icon: Wallet },
+    { name: "Coupons", path: "/admin/coupons", icon: Tags },
+    { name: "Reviews", path: "/admin/reviews", icon: Star },
+    { name: "Content", path: "/admin/content", icon: Store },
+    { name: "Roles & Permissions", path: "/admin/roles", icon: UsersRound },
+    { name: "Audit Logs", path: "/admin/audit-logs", icon: Activity },
   ],
 
   subSideBar: [
@@ -191,6 +219,8 @@ const AdminSideBar = {
       path: "/admin/reports",
       icon: BarChart3,
     },
+    { name: "Support", path: "/admin/support", icon: Bell },
+    { name: "Settings", path: "/admin/settings", icon: Settings },
   ],
 };
 

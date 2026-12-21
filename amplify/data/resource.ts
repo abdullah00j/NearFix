@@ -2,6 +2,8 @@ import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
 import { ensureUser } from "../functions/ensureUser/resources";
 import { createProviderApplication } from "../functions/CreateProviderApplication/resource";
 import { updateProviderApplication } from "../functions/updateProviderApplication/resource";
+import { recordAdminAuditLog } from "../functions/recordAdminAuditLog/resource";
+import { updateMyProviderProfile } from "../functions/updateMyProviderProfile/resource";
 
 const schema = a
   .schema({
@@ -18,6 +20,9 @@ const schema = a
     AvailabilityStatus: a.enum(["ONLINE", "OFFLINE", "BUSY"]),
     Status: a.enum(["ACTIVE", "WARNED", "SUSPENDED"]),
     ApplicationStatus: a.enum(["PENDING", "APPROVED", "REJECTED"]),
+    ContentStatus: a.enum(["DRAFT", "SCHEDULED", "PUBLISHED"]),
+    ContentPlacement: a.enum(["HOMEPAGE_BANNER", "HOMEPAGE_CONTENT"]),
+    BookingChangeStatus: a.enum(["NONE", "PENDING", "REJECTED"]),
 
     // ======================================================================
     // 2. MODELS
@@ -142,7 +147,7 @@ const schema = a
         CNICNAME: a.string(),
         CNICFrontSide: a.string(),
         CNICBackSide: a.string(),
-
+        averageRating: a.float(),
         verificationStatus: a
           .ref("VerificationStatus")
           .required()
@@ -201,7 +206,7 @@ const schema = a
     Favourite: a
       .model({
         userId: a.string().required(),
-        providerId: a.string().required(),
+        providerService: a.string(),
 
         //RELATIONSHIP
         user: a.belongsTo("NearFixUser", "userId"),
@@ -230,7 +235,7 @@ const schema = a
       .authorization((allow) => [allow.owner(), allow.group("ADMIN")]),
 
     // ---- Notification ------------------------------------------------------
-    // Private to the owner.
+    // A notification is readable by its recipient, even when ADMIN created it.
     Notification: a
       .model({
         userId: a.string().required(),
@@ -242,19 +247,31 @@ const schema = a
         //RELATIONSHIP
         user: a.belongsTo("NearFixUser", "userId"),
       })
-      .authorization((allow) => [allow.owner(), allow.group("ADMIN")]),
+      .authorization((allow) => [
+        allow
+          .ownerDefinedIn("userId")
+          .identityClaim("sub")
+          .to(["create", "read", "update", "delete"]),
+        allow.group("ADMIN"),
+      ]),
 
     // ---- Booking -----------------------------------------------------------
-    // The provider (providerId) can read. ADMIN has full access.
-    // NOTE: the customer (userId) has no rule here, so the customer cannot
-    // read their own booking yet.
+    // Booking participants can access only their own records, using Cognito
+    // subject IDs copied into the participant fields at creation time.
     Booking: a
       .model({
         userId: a.string().required(),
+        providerUserId: a.string().required(),
         providerId: a.string().required(),
         providerServiceId: a.string().required(),
         description: a.string(),
         photos: a.string().array(),
+        agreedPrice: a.integer().required(),
+        proposedPrice: a.integer(),
+        proposedScheduledAt: a.datetime(),
+        proposedLocation: a.string(),
+        proposalNote: a.string(),
+        changeStatus: a.ref("BookingChangeStatus").required(),
         status: a.enum([
           "PENDING",
           "ACCEPTED",
@@ -276,7 +293,30 @@ const schema = a
         provider: a.belongsTo("NearFixProvider", "providerId"),
       })
       .authorization((allow) => [
-        allow.ownerDefinedIn("providerId").to(["read"]),
+        allow
+          .ownerDefinedIn("userId")
+          .identityClaim("sub")
+          .to(["create", "read", "update"]),
+        allow
+          .ownerDefinedIn("providerUserId")
+          .identityClaim("sub")
+          .to(["read", "update"]),
+        allow.group("ADMIN"),
+      ]),
+
+    BookingMessage: a
+      .model({
+        bookingId: a.string().required(),
+        senderId: a.string().required(),
+        recipientId: a.string().required(),
+        message: a.string().required(),
+      })
+      .authorization((allow) => [
+        allow
+          .ownerDefinedIn("senderId")
+          .identityClaim("sub")
+          .to(["create", "read"]),
+        allow.ownerDefinedIn("recipientId").identityClaim("sub").to(["read"]),
         allow.group("ADMIN"),
       ]),
 
@@ -289,6 +329,64 @@ const schema = a
       })
       .authorization((allow) => [
         allow.authenticated().to(["read"]),
+        allow.group("ADMIN"),
+      ]),
+
+    // Append-only admin activity history. Writes are available only to the
+    // trusted audit Lambda; admin clients can read, but cannot create/edit/delete.
+    AdminAuditLog: a
+      .model({
+        actorId: a.string().required(),
+        actorName: a.string().required(),
+        action: a.string().required(),
+        entityType: a.string().required(),
+        entityId: a.string().required(),
+        entityName: a.string().required(),
+        oldValues: a.string(),
+        newValues: a.string(),
+        metadata: a.string(),
+        ipAddress: a.string(),
+        userAgent: a.string(),
+      })
+      .authorization((allow) => [allow.group("ADMIN").to(["read"])]),
+
+    Coupon: a
+      .model({
+        code: a.string().required(),
+        percentOff: a.integer().required(),
+        startsAt: a.datetime(),
+        endsAt: a.datetime(),
+        maxRedemptions: a.integer(),
+        isActive: a.boolean().default(true),
+      })
+      .authorization((allow) => [allow.group("ADMIN")]),
+
+    // Admin-only source records. Customer-facing content is copied to the
+    // PublishedContent model so drafts never share a customer-readable table.
+    AdminContent: a
+      .model({
+        title: a.string().required(),
+        summary: a.string(),
+        bodyHtml: a.string(),
+        bannerImage: a.string(),
+        placement: a.ref("ContentPlacement").required(),
+        status: a.ref("ContentStatus").required(),
+        scheduledAt: a.datetime(),
+      })
+      .authorization((allow) => [allow.group("ADMIN")]),
+
+    PublishedContent: a
+      .model({
+        sourceId: a.string().required(),
+        title: a.string().required(),
+        summary: a.string(),
+        bodyHtml: a.string(),
+        bannerImage: a.string(),
+        placement: a.ref("ContentPlacement").required(),
+        publishedAt: a.datetime().required(),
+      })
+      .authorization((allow) => [
+        allow.group("CUSTOMER").to(["read"]),
         allow.group("ADMIN"),
       ]),
 
@@ -369,6 +467,34 @@ const schema = a
       .returns(a.ref("ProviderApplication"))
       .authorization((allow) => [allow.group("ADMIN")])
       .handler(a.handler.function(updateProviderApplication)),
+
+    recordAdminAuditLog: a
+      .mutation()
+      .arguments({
+        action: a.string().required(),
+        entityType: a.string().required(),
+        entityId: a.string().required(),
+        entityName: a.string().required(),
+        oldValues: a.string(),
+        newValues: a.string(),
+        metadata: a.string(),
+      })
+      .returns(a.ref("AdminAuditLog"))
+      .authorization((allow) => [allow.group("ADMIN")])
+      .handler(a.handler.function(recordAdminAuditLog)),
+
+    updateMyProviderProfile: a
+      .mutation()
+      .arguments({
+        businessName: a.string().required(),
+        serviceArea: a.string().required(),
+        bio: a.string(),
+        experience: a.string(),
+        availabilityStatus: a.ref("AvailabilityStatus"),
+      })
+      .returns(a.ref("NearFixProvider"))
+      .authorization((allow) => [allow.group("PROVIDER")])
+      .handler(a.handler.function(updateMyProviderProfile)),
   })
   // ========================================================================
   // 4. SCHEMA-LEVEL AUTHORIZATION
@@ -379,6 +505,8 @@ const schema = a
   .authorization((allow) => [
     allow.resource(createProviderApplication),
     allow.resource(updateProviderApplication).to(["query", "mutate"]),
+    allow.resource(recordAdminAuditLog).to(["query", "mutate"]),
+    allow.resource(updateMyProviderProfile).to(["query", "mutate"]),
   ]);
 
 // ==========================================================================

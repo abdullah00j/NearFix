@@ -7,6 +7,9 @@ import {
 import { customerKeys, providerServiceListingKeys } from "./CustomerKey";
 import {
   getProviderServiceListing,
+  getProviderCustomerReviews,
+  getCustomerFavourites,
+  listPublishedCustomerContent,
   observeProviderServiceChanges,
   observeNewCustomerSignups,
   type CustomerJoinNotice,
@@ -15,11 +18,11 @@ import {
 const liveCustomerJoinersKey = customerKeys.liveJoiners();
 const providerServiceListKey = providerServiceListingKeys.lists();
 
-export const useListProviderServices = () => {
+export const useListProviderServices = (userId?: string) => {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: providerServiceListKey,
-    queryFn: getProviderServiceListing,
+    queryFn: () => getProviderServiceListing(userId!),
     placeholderData: keepPreviousData,
   });
 
@@ -33,6 +36,29 @@ export const useListProviderServices = () => {
 
   return query;
 };
+
+export const usePublishedCustomerContent = (enabled = true) =>
+  useQuery({
+    queryKey: customerKeys.homepageContent(),
+    queryFn: listPublishedCustomerContent,
+    enabled,
+  });
+
+
+  // get customer favourites
+export const useCustomerFavourites = (userId?: string) =>
+  useQuery({
+    queryKey: customerKeys.favourites(userId ?? ""),
+    queryFn: () => getCustomerFavourites(userId!),
+    enabled: Boolean(userId),
+  });
+
+export const useProviderCustomerReviews = (providerId?: string) =>
+  useQuery({
+    queryKey: providerServiceListingKeys.reviews(providerId ?? ""),
+    queryFn: () => getProviderCustomerReviews(providerId!),
+    enabled: Boolean(providerId),
+  });
 
 export const useLiveCustomerJoiner = (currentUserId?: string) => {
   const queryClient = useQueryClient();

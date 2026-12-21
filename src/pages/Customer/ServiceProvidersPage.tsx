@@ -1,24 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ServiceProviderHeader from "../../components/Pages/CUSTOMER/ServiceProvider/ServiceProviderHeader";
 import ServiceProviderBar from "../../components/Pages/CUSTOMER/ServiceProvider/ServiceProviderBar";
 import ServiceProviderListing from "../../components/Pages/CUSTOMER/ServiceProvider/ServiceProviderListing";
 import { useListProviderServices } from "@/data/CUSTOMER/CustomerQueries";
 import ServiceProvidersPageSkeleton from "./CustomerSkeleton/ServiceProvidersPageSkeleton";
-
-type ProviderListing = {
-  id: string;
-  serviceId: string;
-  name: string;
-  category: string;
-  description: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  startingPrice: number;
-  initials: string;
-  verified: boolean;
-  imageUrl: string | null;
-};
+import { useCurrentUser } from "@/context/UserContext";
+import { useCustomerFavourites } from "@/data/CUSTOMER/CustomerQueries";
+import { useToggleCustomerFavourite } from "@/data/CUSTOMER/CustomerMutation";
 
 function getInitials(name: string) {
   return name
@@ -33,15 +21,37 @@ export default function ServiceProvidersPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");
   const [availableOnly, setAvailableOnly] = useState(false);
-  const { data, error, isLoading } = useListProviderServices();
+  const { currentUser } = useCurrentUser();
+  const { data, isLoading } = useListProviderServices(currentUser?.id);
+  const favouritesQuery = useCustomerFavourites(currentUser?.id);
+  // const toggleFavourite = useToggleCustomerFavourite();
 
-  const providers = useMemo<ProviderListing[]>(
+  const [providerServiceList, setProviderServiceList] = useState(data ?? []);
+
+  const intialRun = useRef(false);
+
+  useEffect(() => {
+    if (data && !intialRun.current) {
+      intialRun.current = true;
+      setProviderServiceList(data ?? []);
+    }
+  }, [data]);
+
+  const favouriteProviderIds = useMemo(
+    () => new Set((favouritesQuery.data ?? []).map(({ id }) => id)),
+    [favouritesQuery.data],
+  );
+
+
+
+
+  const providers = useMemo(
     () =>
-      (data ?? [])
+      (providerServiceList ?? [])
         .filter(
           (service) =>
             service !== null &&
-            service.isActive &&
+            // service.isActive &&
             service.provider?.verificationStatus === "APPROVED",
         )
         .map((service) => {
@@ -49,20 +59,16 @@ export default function ServiceProvidersPage() {
           const name = provider?.businessName || "NearFix provider";
 
           return {
-            id: service.providerId,
-            serviceId: service.id,
+            ...service,
             name,
-            category: service.category,
             description:
               service.description ||
               "Contact this provider for service details.",
-            location: provider?.serviceArea || "Service area not provided",
-            rating: 0,
-            reviewCount: 0,
+            serviceArea: provider?.serviceArea || "Service area not provided",
             startingPrice: service.price,
             initials: getInitials(name) || "NF",
             verified: provider?.verificationStatus === "APPROVED",
-            imageUrl: service.imageUrl,
+            available: provider?.availabilityStatus === "ONLINE",
           };
         }),
     [data],
@@ -88,13 +94,13 @@ export default function ServiceProvidersPage() {
           provider.name,
           provider.category,
           provider.description,
-          provider.location,
+          provider.serviceArea,
         ].some((value) => value.toLowerCase().includes(query));
 
       return (
         matchesCategory &&
         matchesSearch &&
-        (!availableOnly || provider.verified)
+        (!availableOnly || provider.available)
       );
     });
   }, [availableOnly, category, providers, search]);
@@ -115,18 +121,11 @@ export default function ServiceProvidersPage() {
         setAvailableOnly={setAvailableOnly}
       />
 
-      {error ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-sm text-rose-700 dark:text-rose-300"
-        >
-          {error instanceof Error
-            ? error.message
-            : "Unable to load service providers."}
-        </div>
-      ) : (
-        <ServiceProviderListing filteredProviders={filteredProviders} />
-      )}
+      <ServiceProviderListing
+        filteredProviders={filteredProviders}
+        favouriteProviderIds={favouriteProviderIds}
+        onToggleFavourite={toggleFavourtie}
+      />
     </section>
   );
 }

@@ -16,7 +16,22 @@ export type UserProfile = Pick<
 >;
 
 export async function getCurrentAuthSession(forceRefresh = false) {
-  const session = await fetchAuthSession({ forceRefresh });
+  let session: Awaited<ReturnType<typeof fetchAuthSession>>;
+  try {
+    session = await fetchAuthSession({ forceRefresh });
+  } catch (error) {
+    const isExpiredTokenError =
+      error instanceof Error &&
+      error.name === "NotAuthorizedException" &&
+      /expired|invalid login token/i.test(error.message);
+
+    if (isExpiredTokenError) {
+      await signOut();
+    }
+
+    throw error;
+  }
+
   const groups = session.tokens?.idToken?.payload["cognito:groups"];
   return {
     authenticated: Boolean(session.tokens),

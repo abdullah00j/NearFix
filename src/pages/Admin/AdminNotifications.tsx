@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import {
   DataTable,
-  ErrorState,
   Panel,
   RefreshButton,
   StatCard,
@@ -15,10 +14,9 @@ import { useAdmin } from "@/context/AdminContext";
 import { useMarkAdminNotificationRead } from "@/data/ADMIN/AdminMutation";
 
 export default function AdminNotifications() {
-  const { data, loading, error, refresh } = useAdmin();
+  const { data, loading, refresh } = useAdmin();
   const markNotificationRead = useMarkAdminNotificationRead();
   const [search, setSearch] = useState("");
-  const [actionError, setActionError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   const userById = useMemo(
     () => new Map((data?.users ?? []).map((user) => [user.id, user])),
@@ -42,15 +40,10 @@ export default function AdminNotifications() {
 
   const markAsRead = async (id: string) => {
     setSavingId(id);
-    setActionError(null);
     try {
       await markNotificationRead.mutateAsync(id);
-    } catch (mutationError) {
-      setActionError(
-        mutationError instanceof Error
-          ? mutationError.message
-          : "Unable to update this notification.",
-      );
+    } catch {
+      // MutationCache reports the failure through a toast.
     } finally {
       setSavingId(null);
     }
@@ -70,11 +63,6 @@ export default function AdminNotifications() {
         }
       />
 
-      {(error || actionError) && (
-        <ErrorState
-          message={actionError ?? error ?? "An unexpected error occurred."}
-        />
-      )}
       {loading && !data ? (
         <AdminOverviewSkeleton cards={2} showChart={false} />
       ) : (

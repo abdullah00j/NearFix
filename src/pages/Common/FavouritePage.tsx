@@ -1,118 +1,81 @@
-import { useMemo, useState } from "react";
-
+import { useEffect, useMemo, useRef, useState } from "react";
 import FavHeader from "../../components/Pages/CUSTOMER/Favourite/FavHeader";
 import FavBar from "../../components/Pages/CUSTOMER/Favourite/FavBar";
 import FavListing from "../../components/Pages/CUSTOMER/Favourite/FavListing";
-
-type FavouriteProvider = {
-  id: string;
-  name: string;
-  service: string;
-  description: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  startingPrice: number;
-  initials: string;
-};
-
-type CategoryFilter = string;
-
-const initialFavourites: FavouriteProvider[] = [
-  {
-    id: "provider-1",
-    name: "Jordan's Home Services",
-    service: "Plumbing",
-    description:
-      "Reliable plumbing repairs, installations, and maintenance for your home.",
-    location: "Brooklyn, NY",
-    rating: 4.9,
-    reviewCount: 128,
-    startingPrice: 65,
-    initials: "JH",
-  },
-  {
-    id: "provider-2",
-    name: "Bright & Tidy",
-    service: "Home Cleaning",
-    description:
-      "Thoughtful home cleaning with flexible one-time and recurring visits.",
-    location: "Manhattan, NY",
-    rating: 4.8,
-    reviewCount: 96,
-    startingPrice: 90,
-    initials: "BT",
-  },
-  {
-    id: "provider-3",
-    name: "Harbor Electric",
-    service: "Electrical",
-    description:
-      "Licensed help with lighting, wiring, switches, and electrical repairs.",
-    location: "Queens, NY",
-    rating: 4.9,
-    reviewCount: 74,
-    startingPrice: 80,
-    initials: "HE",
-  },
-  {
-    id: "provider-4",
-    name: "FixRight Assembly",
-    service: "Furniture Assembly",
-    description:
-      "Careful furniture assembly and mounting for a hassle-free setup.",
-    location: "Bronx, NY",
-    rating: 4.7,
-    reviewCount: 61,
-    startingPrice: 55,
-    initials: "FR",
-  },
-];
+import Loader from "../../components/common/Loader";
+import { useCurrentUser } from "@/context/UserContext";
+import { useCustomerFavourites } from "@/data/CUSTOMER/CustomerQueries";
+import { useToggleCustomerFavourite } from "@/data/CUSTOMER/CustomerMutation";
 
 export default function FavouritePage() {
-  const [favourites, setFavourites] = useState(initialFavourites);
+  const { currentUser } = useCurrentUser();
+  const favouritesQuery = useCustomerFavourites(currentUser?.id);
+  console.log("favouritesQuery.data", favouritesQuery.data);
+  const [Favourites, setFavourites] = useState(favouritesQuery.data ?? []);
+  const toggleFavourite = useToggleCustomerFavourite();
+  // const favourites = useMemo(
+  //   () => Favourites ?? [],
+  //   [favouritesQuery.data],
+  // );
   const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] =
-    useState<CategoryFilter>("All services");
+  const [activeCategory, setActiveCategory] = useState("All services");
+
+  const hasInitialized = useRef(false);
+
+  useEffect(() => {
+    if (
+      favouritesQuery.data !== undefined &&
+      !hasInitialized.current
+    ) {
+      setFavourites(favouritesQuery.data);
+      hasInitialized.current = true;
+    }
+  }, [favouritesQuery.data]);
 
   const categories = useMemo(
     () => [
       "All services",
-      ...new Set(favourites.map(({ service }) => service)),
+      ...new Set(Favourites.map(({ category }) => category)),
     ],
-    [favourites],
+    [Favourites],
   );
 
   const filteredFavourites = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return favourites.filter((provider) => {
+    return Favourites.filter((provider) => {
       const matchesCategory =
         activeCategory === "All services" ||
-        provider.service === activeCategory;
+        provider.category === activeCategory;
       const matchesSearch =
         !query ||
         [
-          provider.name,
-          provider.service,
+          provider.provider?.businessName,
+          provider.category,
           provider.description,
-          provider.location,
-        ].some((value) => value.toLowerCase().includes(query));
-
+          provider.provider?.serviceArea,
+        ].some((value) => value?.toLowerCase().includes(query));
       return matchesCategory && matchesSearch;
     });
-  }, [activeCategory, favourites, search]);
+  }, [activeCategory, Favourites, search]);
 
-  const removeFavourite = (id: string) => {
-    setFavourites((current) =>
-      current.filter((provider) => provider.id !== id),
+
+// console.log("favouritesQuery.data", favouritesQuery.data)
+
+  const removeFavourite = (providerId: string) => {
+    setFavourites((prevFavourites) =>
+      prevFavourites.filter((favourite) => favourite.id !== providerId),
     );
+    if (currentUser?.id)
+      void toggleFavourite.mutate({
+        userId: currentUser.id,
+        providerService: providerId,
+      });
   };
 
   return (
     <section className="mx-auto max-w-[1280px] space-y-6 px-1 py-2 text-[var(--text)] md:px-2">
-      <FavHeader favourites={favourites} />
-
+      <FavHeader favourites={Favourites} />
       <FavBar
         activeCategory={activeCategory}
         categories={categories}
@@ -121,11 +84,15 @@ export default function FavouritePage() {
         setSearch={setSearch}
       />
 
-      <FavListing
-        filteredFavourites={filteredFavourites}
-        favourites={favourites}
-        onRemoveFavourite={removeFavourite}
-      />
+      {favouritesQuery.isLoading ? (
+        <Loader label="Loading favourites..." />
+      ) : (
+        <FavListing
+          filteredFavourites={filteredFavourites}
+          favourites={Favourites}
+          onRemoveFavourite={removeFavourite}
+        />
+      )}
     </section>
   );
 }

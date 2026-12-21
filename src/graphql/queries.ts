@@ -8,11 +8,55 @@ type GeneratedQuery<InputType, OutputType> = string & {
   __generatedQueryOutput: OutputType;
 };
 
+export const getAdminAuditLog = /* GraphQL */ `query GetAdminAuditLog($id: ID!) {
+  getAdminAuditLog(id: $id) {
+    action
+    actorId
+    actorName
+    createdAt
+    entityId
+    entityName
+    entityType
+    id
+    ipAddress
+    metadata
+    newValues
+    oldValues
+    updatedAt
+    userAgent
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.GetAdminAuditLogQueryVariables,
+  APITypes.GetAdminAuditLogQuery
+>;
+export const getAdminContent = /* GraphQL */ `query GetAdminContent($id: ID!) {
+  getAdminContent(id: $id) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    scheduledAt
+    status
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.GetAdminContentQueryVariables,
+  APITypes.GetAdminContentQuery
+>;
 export const getBooking = /* GraphQL */ `query GetBooking($id: ID!) {
   getBooking(id: $id) {
+    agreedPrice
     arrivedAt
     canceledBy
     canceledReason
+    changeStatus
     completedAt
     coordinates
     createdAt
@@ -20,6 +64,10 @@ export const getBooking = /* GraphQL */ `query GetBooking($id: ID!) {
     id
     location
     photos
+    proposalNote
+    proposedLocation
+    proposedPrice
+    proposedScheduledAt
     provider {
       CNICBackSide
       CNICFrontSide
@@ -41,15 +89,18 @@ export const getBooking = /* GraphQL */ `query GetBooking($id: ID!) {
     }
     providerId
     providerServiceId
+    providerUserId
     scheduledAt
     startedAt
     status
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -57,6 +108,7 @@ export const getBooking = /* GraphQL */ `query GetBooking($id: ID!) {
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -67,6 +119,22 @@ export const getBooking = /* GraphQL */ `query GetBooking($id: ID!) {
 ` as GeneratedQuery<
   APITypes.GetBookingQueryVariables,
   APITypes.GetBookingQuery
+>;
+export const getBookingMessage = /* GraphQL */ `query GetBookingMessage($id: ID!) {
+  getBookingMessage(id: $id) {
+    bookingId
+    createdAt
+    id
+    message
+    recipientId
+    senderId
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.GetBookingMessageQueryVariables,
+  APITypes.GetBookingMessageQuery
 >;
 export const getCategory = /* GraphQL */ `query GetCategory($id: ID!) {
   getCategory(id: $id) {
@@ -82,18 +150,35 @@ export const getCategory = /* GraphQL */ `query GetCategory($id: ID!) {
   APITypes.GetCategoryQueryVariables,
   APITypes.GetCategoryQuery
 >;
+export const getCoupon = /* GraphQL */ `query GetCoupon($id: ID!) {
+  getCoupon(id: $id) {
+    code
+    createdAt
+    endsAt
+    id
+    isActive
+    maxRedemptions
+    percentOff
+    startsAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedQuery<APITypes.GetCouponQueryVariables, APITypes.GetCouponQuery>;
 export const getFavourite = /* GraphQL */ `query GetFavourite($id: ID!) {
   getFavourite(id: $id) {
     createdAt
     id
     owner
-    providerId
+    providerService
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -101,6 +186,7 @@ export const getFavourite = /* GraphQL */ `query GetFavourite($id: ID!) {
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -112,8 +198,7 @@ export const getFavourite = /* GraphQL */ `query GetFavourite($id: ID!) {
   APITypes.GetFavouriteQueryVariables,
   APITypes.GetFavouriteQuery
 >;
-export const getNearFixProvider =
-  /* GraphQL */ `query GetNearFixProvider($id: ID!) {
+export const getNearFixProvider = /* GraphQL */ `query GetNearFixProvider($id: ID!) {
   getNearFixProvider(id: $id) {
     CNICBackSide
     CNICFrontSide
@@ -142,10 +227,12 @@ export const getNearFixProvider =
     }
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -153,6 +240,7 @@ export const getNearFixProvider =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -162,11 +250,12 @@ export const getNearFixProvider =
   }
 }
 ` as GeneratedQuery<
-    APITypes.GetNearFixProviderQueryVariables,
-    APITypes.GetNearFixProviderQuery
-  >;
+  APITypes.GetNearFixProviderQueryVariables,
+  APITypes.GetNearFixProviderQuery
+>;
 export const getNearFixUser = /* GraphQL */ `query GetNearFixUser($id: ID!) {
   getNearFixUser(id: $id) {
+    activeRole
     bookings {
       nextToken
       __typename
@@ -179,6 +268,7 @@ export const getNearFixUser = /* GraphQL */ `query GetNearFixUser($id: ID!) {
     }
     id
     isPhoneVerified
+    language
     location
     name
     notifications {
@@ -233,6 +323,7 @@ export const getNearFixUser = /* GraphQL */ `query GetNearFixUser($id: ID!) {
       nextToken
       __typename
     }
+    theme
     updatedAt
     warnings {
       nextToken
@@ -251,15 +342,16 @@ export const getNotification = /* GraphQL */ `query GetNotification($id: ID!) {
     description
     id
     isRead
-    owner
     providerId
     title
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -267,6 +359,7 @@ export const getNotification = /* GraphQL */ `query GetNotification($id: ID!) {
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -278,8 +371,7 @@ export const getNotification = /* GraphQL */ `query GetNotification($id: ID!) {
   APITypes.GetNotificationQueryVariables,
   APITypes.GetNotificationQuery
 >;
-export const getProviderApplication =
-  /* GraphQL */ `query GetProviderApplication($id: ID!) {
+export const getProviderApplication = /* GraphQL */ `query GetProviderApplication($id: ID!) {
   getProviderApplication(id: $id) {
     CNICBackSide
     CNICFrontSide
@@ -295,10 +387,12 @@ export const getProviderApplication =
     updatedAt
     userId
     users {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -306,6 +400,7 @@ export const getProviderApplication =
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -313,12 +408,12 @@ export const getProviderApplication =
   }
 }
 ` as GeneratedQuery<
-    APITypes.GetProviderApplicationQueryVariables,
-    APITypes.GetProviderApplicationQuery
-  >;
-export const getProviderService =
-  /* GraphQL */ `query GetProviderService($id: ID!) {
+  APITypes.GetProviderApplicationQueryVariables,
+  APITypes.GetProviderApplicationQuery
+>;
+export const getProviderService = /* GraphQL */ `query GetProviderService($id: ID!) {
   getProviderService(id: $id) {
+    ProductImages
     category
     createdAt
     description
@@ -326,6 +421,7 @@ export const getProviderService =
     isActive
     owner
     price
+    pricingType
     provider {
       CNICBackSide
       CNICFrontSide
@@ -351,9 +447,28 @@ export const getProviderService =
   }
 }
 ` as GeneratedQuery<
-    APITypes.GetProviderServiceQueryVariables,
-    APITypes.GetProviderServiceQuery
-  >;
+  APITypes.GetProviderServiceQueryVariables,
+  APITypes.GetProviderServiceQuery
+>;
+export const getPublishedContent = /* GraphQL */ `query GetPublishedContent($id: ID!) {
+  getPublishedContent(id: $id) {
+    bannerImage
+    bodyHtml
+    createdAt
+    id
+    placement
+    publishedAt
+    sourceId
+    summary
+    title
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.GetPublishedContentQueryVariables,
+  APITypes.GetPublishedContentQuery
+>;
 export const getReviews = /* GraphQL */ `query GetReviews($id: ID!) {
   getReviews(id: $id) {
     bookingId
@@ -385,10 +500,12 @@ export const getReviews = /* GraphQL */ `query GetReviews($id: ID!) {
     type
     updatedAt
     userReview {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -396,6 +513,7 @@ export const getReviews = /* GraphQL */ `query GetReviews($id: ID!) {
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -421,10 +539,12 @@ export const getSupport = /* GraphQL */ `query GetSupport($id: ID!) {
     submitterRole
     updatedAt
     user {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -432,6 +552,7 @@ export const getSupport = /* GraphQL */ `query GetSupport($id: ID!) {
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -453,10 +574,12 @@ export const getWarning = /* GraphQL */ `query GetWarning($id: ID!) {
     supportId
     updatedAt
     userWarnngs {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -464,6 +587,7 @@ export const getWarning = /* GraphQL */ `query GetWarning($id: ID!) {
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -474,6 +598,88 @@ export const getWarning = /* GraphQL */ `query GetWarning($id: ID!) {
   APITypes.GetWarningQueryVariables,
   APITypes.GetWarningQuery
 >;
+export const listAdminAuditLogs = /* GraphQL */ `query ListAdminAuditLogs(
+  $filter: ModelAdminAuditLogFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  listAdminAuditLogs(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    items {
+      action
+      actorId
+      actorName
+      createdAt
+      entityId
+      entityName
+      entityType
+      id
+      ipAddress
+      metadata
+      newValues
+      oldValues
+      updatedAt
+      userAgent
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.ListAdminAuditLogsQueryVariables,
+  APITypes.ListAdminAuditLogsQuery
+>;
+export const listAdminContents = /* GraphQL */ `query ListAdminContents(
+  $filter: ModelAdminContentFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  listAdminContents(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    items {
+      bannerImage
+      bodyHtml
+      createdAt
+      id
+      placement
+      scheduledAt
+      status
+      summary
+      title
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.ListAdminContentsQueryVariables,
+  APITypes.ListAdminContentsQuery
+>;
+export const listBookingMessages = /* GraphQL */ `query ListBookingMessages(
+  $filter: ModelBookingMessageFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  listBookingMessages(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    items {
+      bookingId
+      createdAt
+      id
+      message
+      recipientId
+      senderId
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.ListBookingMessagesQueryVariables,
+  APITypes.ListBookingMessagesQuery
+>;
 export const listBookings = /* GraphQL */ `query ListBookings(
   $filter: ModelBookingFilterInput
   $limit: Int
@@ -481,9 +687,11 @@ export const listBookings = /* GraphQL */ `query ListBookings(
 ) {
   listBookings(filter: $filter, limit: $limit, nextToken: $nextToken) {
     items {
+      agreedPrice
       arrivedAt
       canceledBy
       canceledReason
+      changeStatus
       completedAt
       coordinates
       createdAt
@@ -491,8 +699,13 @@ export const listBookings = /* GraphQL */ `query ListBookings(
       id
       location
       photos
+      proposalNote
+      proposedLocation
+      proposedPrice
+      proposedScheduledAt
       providerId
       providerServiceId
+      providerUserId
       scheduledAt
       startedAt
       status
@@ -530,6 +743,32 @@ export const listCategories = /* GraphQL */ `query ListCategories(
   APITypes.ListCategoriesQueryVariables,
   APITypes.ListCategoriesQuery
 >;
+export const listCoupons = /* GraphQL */ `query ListCoupons(
+  $filter: ModelCouponFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  listCoupons(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    items {
+      code
+      createdAt
+      endsAt
+      id
+      isActive
+      maxRedemptions
+      percentOff
+      startsAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.ListCouponsQueryVariables,
+  APITypes.ListCouponsQuery
+>;
 export const listFavourites = /* GraphQL */ `query ListFavourites(
   $filter: ModelFavouriteFilterInput
   $limit: Int
@@ -540,7 +779,7 @@ export const listFavourites = /* GraphQL */ `query ListFavourites(
       createdAt
       id
       owner
-      providerId
+      providerService
       updatedAt
       userId
       __typename
@@ -593,10 +832,12 @@ export const listNearFixUsers = /* GraphQL */ `query ListNearFixUsers(
 ) {
   listNearFixUsers(filter: $filter, limit: $limit, nextToken: $nextToken) {
     items {
+      activeRole
       createdAt
       email
       id
       isPhoneVerified
+      language
       location
       name
       owner
@@ -604,6 +845,7 @@ export const listNearFixUsers = /* GraphQL */ `query ListNearFixUsers(
       profileImage
       pushToken
       status
+      theme
       updatedAt
       __typename
     }
@@ -626,7 +868,6 @@ export const listNotifications = /* GraphQL */ `query ListNotifications(
       description
       id
       isRead
-      owner
       providerId
       title
       updatedAt
@@ -641,8 +882,7 @@ export const listNotifications = /* GraphQL */ `query ListNotifications(
   APITypes.ListNotificationsQueryVariables,
   APITypes.ListNotificationsQuery
 >;
-export const listProviderApplications =
-  /* GraphQL */ `query ListProviderApplications(
+export const listProviderApplications = /* GraphQL */ `query ListProviderApplications(
   $filter: ModelProviderApplicationFilterInput
   $limit: Int
   $nextToken: String
@@ -673,9 +913,9 @@ export const listProviderApplications =
   }
 }
 ` as GeneratedQuery<
-    APITypes.ListProviderApplicationsQueryVariables,
-    APITypes.ListProviderApplicationsQuery
-  >;
+  APITypes.ListProviderApplicationsQueryVariables,
+  APITypes.ListProviderApplicationsQuery
+>;
 export const listProviderServices = /* GraphQL */ `query ListProviderServices(
   $filter: ModelProviderServiceFilterInput
   $limit: Int
@@ -683,6 +923,7 @@ export const listProviderServices = /* GraphQL */ `query ListProviderServices(
 ) {
   listProviderServices(filter: $filter, limit: $limit, nextToken: $nextToken) {
     items {
+      ProductImages
       category
       createdAt
       description
@@ -690,6 +931,7 @@ export const listProviderServices = /* GraphQL */ `query ListProviderServices(
       isActive
       owner
       price
+      pricingType
       providerId
       updatedAt
       __typename
@@ -701,6 +943,33 @@ export const listProviderServices = /* GraphQL */ `query ListProviderServices(
 ` as GeneratedQuery<
   APITypes.ListProviderServicesQueryVariables,
   APITypes.ListProviderServicesQuery
+>;
+export const listPublishedContents = /* GraphQL */ `query ListPublishedContents(
+  $filter: ModelPublishedContentFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  listPublishedContents(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    items {
+      bannerImage
+      bodyHtml
+      createdAt
+      id
+      placement
+      publishedAt
+      sourceId
+      summary
+      title
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.ListPublishedContentsQueryVariables,
+  APITypes.ListPublishedContentsQuery
 >;
 export const listReviews = /* GraphQL */ `query ListReviews(
   $filter: ModelReviewsFilterInput
