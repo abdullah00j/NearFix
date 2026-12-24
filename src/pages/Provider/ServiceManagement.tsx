@@ -33,8 +33,15 @@ const emptyForm: ServiceForm = {
 };
 
 export default function ServiceManagement() {
-  const { data, isLoading, refetch } = useListServices();
-  const { currentProvider: ProviderData } = useProvider();
+  const { currentProvider: ProviderData, loading: providerLoading } =
+    useProvider();
+  const {
+    data,
+    isLoading: servicesLoading,
+    refetch,
+    error: servicesError,
+  } = useListServices(ProviderData?.id);
+  const isLoading = providerLoading || servicesLoading;
 
   const createService = useCreateService();
   const updateServiceMutation = useUpdateService();
@@ -205,6 +212,15 @@ export default function ServiceManagement() {
     }
   };
 
+  if (servicesError)
+    return (
+      <section role="alert" className="rounded-xl border border-line p-6">
+        <p>{servicesError.message}</p>
+        <button onClick={() => void refetch()} className="underline">
+          Retry
+        </button>
+      </section>
+    );
   return (
     <section className="mx-auto max-w-[1280px] space-y-6 px-1 py-2 text-[var(--text)] md:px-2">
       <ServiceManagementHeader

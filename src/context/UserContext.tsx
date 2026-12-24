@@ -8,7 +8,14 @@ import { createContext, useContext, useState } from "react";
 /* eslint-disable react-refresh/only-export-components */
 type User = Pick<
   Schema["NearFixUser"]["type"],
-  "id" | "name" | "email" | "profileImage" | "activeRole" | "language" | "theme"
+  | "id"
+  | "name"
+  | "email"
+  | "profileImage"
+  | "activeRole"
+  | "language"
+  | "theme"
+  | "status"
 >;
 
 type role = "CUSTOMER" | "PROVIDER" | "ADMIN";
@@ -16,6 +23,9 @@ type role = "CUSTOMER" | "PROVIDER" | "ADMIN";
 type UserContextValue = {
   currentUser: User | null;
   role: role[] | null;
+  profileLoading: boolean;
+  profileError: Error | null;
+  retryProfile: () => void;
   setRole: React.Dispatch<React.SetStateAction<role[] | null>>;
 };
 
@@ -34,7 +44,18 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     : null;
 
   return (
-    <UserContext.Provider value={{ currentUser, role, setRole }}>
+    <UserContext.Provider
+      value={{
+        currentUser,
+        role,
+        setRole,
+        profileLoading: userQuery.isLoading,
+        profileError: userQuery.error,
+        retryProfile: () => {
+          void userQuery.refetch();
+        },
+      }}
+    >
       {children}
     </UserContext.Provider>
   );

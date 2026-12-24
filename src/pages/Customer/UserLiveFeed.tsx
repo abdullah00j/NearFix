@@ -57,15 +57,18 @@ const categoryIcon = (name: string) => {
 };
 
 const initials = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "NF";
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "NF";
 
 export default function UserLiveFeed() {
   const navigate = useNavigate();
   const { currentUser } = useCurrentUser();
-  const {
-    data: serviceData = [],
-    isLoading: servicesLoading,
-  } = useListProviderServices();
+  const { data: serviceData = [], isLoading: servicesLoading } =
+    useListProviderServices();
   const favouritesQuery = useCustomerFavourites(currentUser?.id);
   const toggleFavourite = useToggleCustomerFavourite();
   const { data: homepageContent = [] } = usePublishedCustomerContent();
@@ -86,27 +89,35 @@ export default function UserLiveFeed() {
           serviceId: service.id,
           name: service.provider?.businessName || "NearFix provider",
           category: service.category,
-          description: service.description || "Contact this provider for service details.",
-          location: service.provider?.serviceArea || "Service area not provided",
+          description:
+            service.description || "Contact this provider for service details.",
+          location:
+            service.provider?.serviceArea || "Service area not provided",
           rating: service.averageRating,
           reviews: service.reviewCount,
           startingPrice: service.price,
           pricingType: service.pricingType || "PER_TASK",
-          initials: initials(service.provider?.businessName || "NearFix provider"),
+          initials: initials(
+            service.provider?.businessName || "NearFix provider",
+          ),
           availableToday: service.provider?.availabilityStatus === "ONLINE",
           verified: true,
-          imageUrl: service.imageUrl,
+          imageUrl: service.imageUrl?.[0] ?? null,
         })),
     [serviceData],
   );
-  const savedProviders = new Set((favouritesQuery.data ?? []).map((item) => item.id));
+  const savedProviders = new Set(
+    (favouritesQuery.data ?? []).map((item) => item.id),
+  );
   const categories = useMemo(
     () => [
       { label: "All services", icon: Wrench },
-      ...[...new Set(providers.map(({ category }) => category))].map((label) => ({
-        label,
-        icon: categoryIcon(label),
-      })),
+      ...[...new Set(providers.map(({ category }) => category))].map(
+        (label) => ({
+          label,
+          icon: categoryIcon(label),
+        }),
+      ),
     ],
     [providers],
   );
@@ -142,9 +153,9 @@ export default function UserLiveFeed() {
     });
   }, [availableTodayOnly, location, providers, search, selectedCategory]);
 
-  const toggleSaved = (providerId: string) => {
+  const toggleSaved = (providerService: string) => {
     if (currentUser?.id)
-      void toggleFavourite.mutate({ userId: currentUser.id, providerId });
+      void toggleFavourite.mutate({ userId: currentUser.id, providerService });
   };
 
   return (
@@ -306,18 +317,24 @@ export default function UserLiveFeed() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filteredProviders.map((provider) => {
-              const isSaved = savedProviders.has(provider.id);
+              const isSaved = savedProviders.has(provider.serviceId);
 
               return (
                 <article
                   key={provider.id}
                   role="link"
                   tabIndex={0}
-                  onClick={() => navigate(`/service-listing/${encodeURIComponent(provider.serviceId)}`)}
+                  onClick={() =>
+                    navigate(
+                      `/service-listing/${encodeURIComponent(provider.serviceId)}`,
+                    )
+                  }
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      navigate(`/service-listing/${encodeURIComponent(provider.serviceId)}`);
+                      navigate(
+                        `/service-listing/${encodeURIComponent(provider.serviceId)}`,
+                      );
                     }
                   }}
                   className="flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-[var(--panel)] shadow-[var(--shadow)] focus:outline-none focus:ring-2 focus:ring-primary"
@@ -325,8 +342,14 @@ export default function UserLiveFeed() {
                   <div className="flex min-h-[88px] items-center gap-3 bg-panel-soft px-3 py-3">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-[var(--panel)] text-sm font-semibold text-primary shadow-sm">
                       {provider.imageUrl ? (
-                        <img src={provider.imageUrl} alt="" className="h-full w-full rounded-2xl object-cover" />
-                      ) : provider.initials}
+                        <img
+                          src={provider.imageUrl}
+                          alt=""
+                          className="h-full w-full rounded-2xl object-cover"
+                        />
+                      ) : (
+                        provider.initials
+                      )}
                     </span>
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                       {provider.verified && (
@@ -349,7 +372,7 @@ export default function UserLiveFeed() {
                       type="button"
                       onClick={(event) => {
                         event.stopPropagation();
-                        toggleSaved(provider.id);
+                        toggleSaved(provider.serviceId);
                       }}
                       onKeyDown={(event) => event.stopPropagation()}
                       aria-label={
@@ -380,11 +403,19 @@ export default function UserLiveFeed() {
                       </div>
                       {provider.reviews > 0 ? (
                         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold">
-                          <Star size={15} className="text-primary" fill="currentColor" />
+                          <Star
+                            size={15}
+                            className="text-primary"
+                            fill="currentColor"
+                          />
                           {provider.rating.toFixed(1)}
-                          <span className="font-normal text-[var(--muted)]">({provider.reviews})</span>
+                          <span className="font-normal text-[var(--muted)]">
+                            ({provider.reviews})
+                          </span>
                         </span>
-                      ) : <span className="text-xs text-[var(--muted)]">New</span>}
+                      ) : (
+                        <span className="text-xs text-[var(--muted)]">New</span>
+                      )}
                     </div>
 
                     <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-[var(--muted)]">
@@ -404,7 +435,9 @@ export default function UserLiveFeed() {
                         <span className="block font-medium text-[var(--text)]">
                           {provider.category}
                         </span>
-                        {provider.pricingType.replaceAll("_", " ").toLowerCase()}
+                        {provider.pricingType
+                          .replaceAll("_", " ")
+                          .toLowerCase()}
                       </span>
                     </div>
                   </div>
@@ -414,7 +447,6 @@ export default function UserLiveFeed() {
           </div>
         )}
       </section>
-
     </section>
   );
 }

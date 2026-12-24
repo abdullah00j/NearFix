@@ -47,8 +47,15 @@ export async function saveAdminContent(input: AdminContentInput) {
       input.status === "SCHEDULED" ? input.scheduledAt || null : null,
   };
   const result = input.id
-    ? await client.models.AdminContent.update({ id: input.id, ...fields })
-    : await client.models.AdminContent.create(fields);
+    ? await client.models.AdminContent.update({
+        id: input.id,
+        ...fields,
+      } as unknown as Parameters<typeof client.models.AdminContent.update>[0])
+    : await client.models.AdminContent.create(
+        fields as unknown as Parameters<
+          typeof client.models.AdminContent.create
+        >[0],
+      );
   throwModelErrors(result.errors, "Unable to save content.");
   if (result.data?.status === "PUBLISHED") await publishContent(result.data);
   else if (input.id) await removePublishedContent(input.id);
@@ -161,11 +168,15 @@ async function publishContent(item: {
   };
   const result = existing
     ? await client.models.PublishedContent.update(
-        { id: existing.id, ...fields },
+        { id: existing.id, ...fields } as unknown as Parameters<
+          typeof client.models.PublishedContent.update
+        >[0],
         { authMode: "userPool" },
       )
     : await client.models.PublishedContent.create(
-        { id: item.id, ...fields },
+        { id: item.id, ...fields } as unknown as Parameters<
+          typeof client.models.PublishedContent.create
+        >[0],
         { authMode: "userPool" },
       );
   throwModelErrors(result.errors, "Unable to publish content.");

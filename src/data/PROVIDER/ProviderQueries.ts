@@ -12,10 +12,11 @@ import {
   serviceListingKeys,
 } from "./ProviderKeys";
 
-export const useListServices = () =>
+export const useListServices = (providerId?: string | null) =>
   useQuery({
-    queryKey: serviceListingKeys.lists(),
-    queryFn: getServiceList,
+    queryKey: [...serviceListingKeys.lists(), providerId ?? "anonymous"],
+    queryFn: () => getServiceList(providerId!),
+    enabled: !!providerId,
     placeholderData: keepPreviousData,
   });
 
@@ -30,6 +31,8 @@ export const useProviderWorkspaceQuery = (providerId?: string | null) =>
   useQuery({
     queryKey: providerProfileKeys.workspace(providerId ?? "anonymous"),
     queryFn: () => getProviderWorkspace(providerId!),
+    refetchInterval: 15000,
+    refetchIntervalInBackground: false,
     enabled: Boolean(providerId),
   });
 
@@ -37,6 +40,8 @@ export const useProviderApplicationStatusQuery = (userId?: string | null) =>
   useQuery({
     queryKey: providerApplicationKeys.status(userId ?? "anonymous"),
     queryFn: () => getCurrentProviderApplicationStatus(userId!),
+    refetchInterval: 15000,
+    refetchIntervalInBackground: false,
     enabled: Boolean(userId),
   });
 

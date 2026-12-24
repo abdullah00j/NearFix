@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { History, Search } from "lucide-react";
 import CommonPageHeader from "@/components/Pages/COMMONPAGES/Shared/CommonPageHeader";
-import Loader from "@/components/common/Loader";
+import ScreenSkeleton from "@/components/common/ScreenSkeleton";
+import QueryError from "@/components/common/QueryError";
 import BookingHistoryPills from "../../components/Pages/COMMONPAGES/BookingHistory/BookingHistoryPills";
 import BookingHistoryNotifcationListing from "../../components/Pages/COMMONPAGES/BookingHistory/BookingHistoryNotifcationListing";
 import { useCurrentUser } from "@/context/UserContext";
@@ -94,8 +95,13 @@ export default function BookingHistoryPage() {
           className="min-w-0 flex-1 bg-transparent text-sm outline-none"
         />
       </label>
-      {bookingsQuery.isLoading ? (
-        <Loader label="Loading booking history..." />
+      {bookingsQuery.isError ? (
+        <QueryError
+          message={bookingsQuery.error.message}
+          retry={() => void bookingsQuery.refetch()}
+        />
+      ) : bookingsQuery.isLoading ? (
+        <ScreenSkeleton label="Loading booking history..." />
       ) : filteredActivities.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-line bg-[var(--panel)] px-5 py-12 text-center">
           <History className="mx-auto text-primary" size={24} />

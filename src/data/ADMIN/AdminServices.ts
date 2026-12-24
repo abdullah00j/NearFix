@@ -247,7 +247,9 @@ export async function updateAdminBookingStatus(input: {
   const previous = await client.models.Booking.get({ id: input.id });
   throwModelErrors(previous.errors, "Unable to load booking before updating.");
   if (!previous.data) throw new Error("Booking not found.");
-  const result = await client.models.Booking.update(input);
+  const result = await client.models.Booking.update(
+    input as unknown as Parameters<typeof client.models.Booking.update>[0],
+  );
   throwModelErrors(result.errors, "Unable to update booking.");
   if (!result.data) throw new Error("Booking status was not updated.");
   if (previous.data.status !== result.data.status) {

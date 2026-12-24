@@ -17,6 +17,8 @@ export const useBookings = (role?: BookingRole, userId?: string) => {
   const query = useQuery({
     queryKey,
     queryFn: () => listBookings(role!, userId!),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
     enabled: Boolean(role && userId),
   });
   useEffect(() => {
@@ -35,6 +37,8 @@ export const useBookingMessages = (bookingId?: string) => {
   const query = useQuery({
     queryKey,
     queryFn: () => listBookingMessages(bookingId!),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
     enabled: Boolean(bookingId),
   });
   useEffect(() => {
@@ -56,6 +60,8 @@ export const useIncomingBookingMessages = (
   const query = useQuery({
     queryKey,
     queryFn: () => listIncomingBookingMessages(role!, userId!),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
     enabled: Boolean(role && userId),
   });
   useEffect(() => {

@@ -37,17 +37,18 @@ export default function DeleteServiceModal({
                 id="delete-service-title"
                 className="text-lg font-semibold text-[var(--text)]"
               >
-                Delete service?
+                Hide service?
               </h2>
               <p
                 id="delete-service-description"
                 className="mt-2 text-sm leading-6 text-[var(--muted)]"
               >
-                Are you sure you want to delete{" "}
+                Are you sure you want to hide{" "}
                 <span className="font-semibold text-[var(--text)]">
                   {serviceName}
                 </span>
-                ? This action cannot be undone.
+                ? Existing bookings are preserved and you can publish it again
+                later.
               </p>
             </div>
           </div>
@@ -55,7 +56,7 @@ export default function DeleteServiceModal({
             type="button"
             onClick={onClose}
             disabled={deleting}
-            aria-label="Close delete confirmation"
+            aria-label="Close hide confirmation"
             className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-panel-soft hover:text-[var(--text)] disabled:opacity-50"
           >
             <X size={18} />
@@ -82,7 +83,7 @@ export default function DeleteServiceModal({
             ) : (
               <Trash2 size={16} />
             )}
-            {deleting ? "Deleting..." : "Delete service"}
+            {deleting ? "Hiding..." : "Hide service"}
           </button>
         </div>
       </section>

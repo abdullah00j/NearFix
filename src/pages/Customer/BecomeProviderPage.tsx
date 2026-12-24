@@ -1,9 +1,4 @@
-import {
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-} from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import BecomeProviderHeader from "../../components/Pages/CUSTOMER/BecomeProvider/BecomeProviderHeader";
 import BecomeProviderFooter from "../../components/Pages/CUSTOMER/BecomeProvider/BecomeProviderFooter";
 import BasicDetail from "../../components/Pages/CUSTOMER/BecomeProvider/BasicDetail";
@@ -14,11 +9,13 @@ import { toast } from "react-toastify";
 import { useUploadDocument } from "@/hooks/useUploadDocument";
 import BecomeProviderPageSkeleton from "./CustomerSkeleton/BecomeProviderPageSkeleton";
 import ApplicationSubmitted from "@/components/Pages/CUSTOMER/BecomeProvider/ApplicationSubmitted";
+import { useQueryClient } from "@tanstack/react-query";
+import { userKeys } from "@/data/userKeys";
 import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "@/context/UserContext";
 import { useCreateProviderApplication } from "@/data/PROVIDER/ProviderMutation";
 import { useProviderApplicationStatusQuery } from "@/data/PROVIDER/ProviderQueries";
-import { getCurrentAuthSession } from "@/data/userServices";
+import { changeWorkspace, getCurrentAuthSession } from "@/data/userServices";
 
 type ProviderApplication = {
   businessName: string;
@@ -35,47 +32,9 @@ const applicationStorageKey = "nearfix:provider-application-draft";
 const totalSteps = 4;
 type UploadTarget = "selfie" | "frontDocument" | "backDocument";
 
+const testUploadsEnabled =
+  import.meta.env.VITE_NEARFIX_ENABLE_TEST_UPLOADS === "true";
 const loadApplicationDraft = (): Partial<ProviderApplication> => {
-  const storedApplication = localStorage.getItem(applicationStorageKey);
-  if (!storedApplication) return {};
-
-  try {
-    const parsedApplication: unknown = JSON.parse(storedApplication);
-    if (
-      parsedApplication &&
-      typeof parsedApplication === "object" &&
-      !Array.isArray(parsedApplication)
-    ) {
-      const draft = parsedApplication as Record<string, unknown>;
-      return {
-        businessName:
-          typeof draft.businessName === "string"
-            ? draft.businessName
-            : undefined,
-        serviceArea:
-          typeof draft.serviceArea === "string" ? draft.serviceArea : undefined,
-        legalBusinessName:
-          typeof draft.legalBusinessName === "string"
-            ? draft.legalBusinessName
-            : undefined,
-        cinNumber:
-          typeof draft.cinNumber === "string" ? draft.cinNumber : undefined,
-        selfie: typeof draft.selfie === "string" ? draft.selfie : undefined,
-        cninDocumentFrontSide:
-          typeof draft.cninDocumentFrontSide === "string"
-            ? draft.cninDocumentFrontSide
-            : undefined,
-        cnicDocumentBackSide:
-          typeof draft.cnicDocumentBackSide === "string"
-            ? draft.cnicDocumentBackSide
-            : undefined,
-      };
-    }
-  } catch {
-    localStorage.removeItem(applicationStorageKey);
-    return {};
-  }
-
   localStorage.removeItem(applicationStorageKey);
   return {};
 };
@@ -114,21 +73,18 @@ export default function BecomeProviderPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const documentInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const createProviderApplication = useCreateProviderApplication();
   const loading = createProviderApplication.isPending;
-  const {
-    uploadDocument,
-    loading: imageLoading,
-  } = useUploadDocument();
+  const { uploadDocument, loading: imageLoading } = useUploadDocument();
 
   const { currentUser } = useCurrentUser();
   const applicationStatusQuery = useProviderApplicationStatusQuery(
     currentUser?.id,
   );
-  const applicationStatus = submittedLocally
-    ? "PENDING"
-    : (applicationStatusQuery.data ?? "");
+  const applicationStatus =
+    applicationStatusQuery.data || (submittedLocally ? "PENDING" : "");
   const applicationStatusloading =
     !currentUser?.id || applicationStatusQuery.isLoading;
 
@@ -140,6 +96,9 @@ export default function BecomeProviderPage() {
           "Provider access isn't active yet. Please sign in again.",
         );
       }
+      if (!currentUser?.id) throw new Error("User profile not found.");
+      const profile = await changeWorkspace(currentUser.id, "PROVIDER");
+      queryClient.setQueryData(userKeys.currentProfile(), profile);
       navigate("/provider");
     } catch (error) {
       const message =
@@ -154,6 +113,39 @@ export default function BecomeProviderPage() {
     return <BecomeProviderPageSkeleton />;
   }
 
+  if (applicationStatusQuery.isError)
+    return (
+      <div className="rounded-xl border border-line p-5">
+        <p role="alert">Unable to load your provider application.</p>
+        <button
+          className="mt-3 underline"
+          onClick={() => void applicationStatusQuery.refetch()}
+        >
+          Retry
+        </button>
+      </div>
+    );
+  if (
+    !testUploadsEnabled &&
+    applicationStatus !== "PENDING" &&
+    applicationStatus !== "APPROVED"
+  )
+    return (
+      <section className="space-y-4 rounded-2xl border border-line bg-[var(--panel)] p-6">
+        <BecomeProviderHeader />
+        <p>
+          Identity verification is currently restricted to the designated
+          synthetic development environment. Do not upload real CNIC images
+          until access policies have been verified.
+        </p>
+        <button
+          className="underline"
+          onClick={() => void applicationStatusQuery.refetch()}
+        >
+          Refresh application status
+        </button>
+      </section>
+    );
   // if (loading || imageLoading) {
   //   return <BecomeProviderPageSkeleton />;
   // }
@@ -172,6 +164,10 @@ export default function BecomeProviderPage() {
     const file = event.currentTarget.files?.[0] ?? null;
     event.currentTarget.value = "";
     if (!file) return;
+    if (!testUploadsEnabled) {
+      setDocumentError("Synthetic identity uploads are disabled.");
+      return;
+    }
 
     const acceptedTypes = options.acceptedTypes ?? [
       "application/pdf",
@@ -260,9 +256,16 @@ export default function BecomeProviderPage() {
 
   const saveApplication = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (loading) return;
-    if (!cninDocumentFrontSide) {
-      setDocumentError("Upload a CIN verification document to continue.");
+    if (loading || !testUploadsEnabled) return;
+    if (
+      !cninDocumentFrontSide ||
+      !cnicDocumentBackSide ||
+      !selfieUploadPath ||
+      !/^\d{13}$/.test(cinNumber.replace(/[-\s]/g, ""))
+    ) {
+      setDocumentError(
+        "Enter a 13-digit synthetic identity number and upload all three synthetic verification images.",
+      );
       return;
     }
 
@@ -275,14 +278,6 @@ export default function BecomeProviderPage() {
       cninDocumentFrontSide,
       cnicDocumentBackSide: cnicDocumentBackSide ?? "",
     };
-
-    try {
-      localStorage.setItem(applicationStorageKey, JSON.stringify(application));
-    } catch {
-      toast.error(
-        "Could not save the application draft in this browser. Check available storage and try again.",
-      );
-    }
 
     try {
       const createdApplication = await createProviderApplication.mutateAsync({
@@ -328,6 +323,11 @@ export default function BecomeProviderPage() {
 
   return (
     <section className="mx-auto  space-y-6 px-1 py-2 text-[var(--text)] md:px-2">
+      {testUploadsEnabled && (
+        <p className="rounded-xl border border-amber-500/40 p-3 text-sm">
+          Development rehearsal only: use synthetic identity details and images.
+        </p>
+      )}
       {applicationStatus !== "PENDING" && applicationStatus !== "APPROVED" && (
         <>
           <BecomeProviderHeader />
@@ -346,7 +346,7 @@ export default function BecomeProviderPage() {
             onBackToDashboard={() =>
               applicationStatus === "APPROVED"
                 ? void openProviderDashboard()
-                : navigate("/provider/dashboard")
+                : navigate("/")
             }
           />
         </>

@@ -12,7 +12,14 @@ import { throwModelErrors } from "../lib/errors";
 
 export type UserProfile = Pick<
   Schema["NearFixUser"]["type"],
-  "id" | "name" | "email" | "profileImage" | "activeRole" | "language" | "theme"
+  | "id"
+  | "name"
+  | "email"
+  | "profileImage"
+  | "activeRole"
+  | "language"
+  | "theme"
+  | "status"
 >;
 
 export async function getCurrentAuthSession(forceRefresh = false) {
@@ -60,6 +67,7 @@ async function getUserProfile(userId: string): Promise<UserProfile | null> {
         "email",
         "profileImage",
         "activeRole",
+        "status",
         "language",
         "theme",
       ],
@@ -120,6 +128,7 @@ export async function updateCurrentUserForm(input: {
         "email",
         "profileImage",
         "activeRole",
+        "status",
         "language",
         "theme",
       ],
@@ -149,6 +158,7 @@ export async function updateCurrentUserPreference(input: {
         "email",
         "profileImage",
         "activeRole",
+        "status",
         "language",
         "theme",
       ],
@@ -191,5 +201,36 @@ export async function uploadCurrentUserProfileImage(
   throwModelErrors(errors, "Unable to save your profile photo.");
   if (!data) throw new Error("Your profile photo was uploaded but not saved.");
 
+  return data;
+}
+
+export async function changeWorkspace(
+  userId: string,
+  activeRole: "CUSTOMER" | "PROVIDER",
+) {
+  const [user, session] = await Promise.all([
+    getCurrentUser(),
+    getCurrentAuthSession(true),
+  ]);
+  if (user.userId !== userId || !session.groups.includes(activeRole))
+    throw new Error("Your account does not have access to that workspace.");
+  const { data, errors } = await client.models.NearFixUser.update(
+    { id: userId, activeRole },
+    {
+      authMode: "userPool",
+      selectionSet: [
+        "id",
+        "name",
+        "email",
+        "profileImage",
+        "activeRole",
+        "status",
+        "language",
+        "theme",
+      ],
+    },
+  );
+  throwModelErrors(errors, "Unable to switch workspace.");
+  if (!data) throw new Error("Workspace was not updated.");
   return data;
 }

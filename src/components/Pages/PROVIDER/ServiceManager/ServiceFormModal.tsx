@@ -152,7 +152,7 @@ export default function ServiceFormModal({
 
   // Live preview values (mirrors ServiceCard)
   const previewTitle = previewCategory?.trim() || "Your service";
-  const previewPrice = form.price ? `$${form.price}` : "$—";
+  const previewPrice = form.price ? `PKR ${form.price}` : "PKR —";
   const previewUnit = priceUnitLabel.toLowerCase().replace("per ", "");
   const previewDescription = form.description.trim();
   const previewInitials =
@@ -334,11 +334,11 @@ export default function ServiceFormModal({
                         onChange({ ...form, price: event.target.value })
                       }
                       placeholder="75"
-                      aria-label={`Price ${priceUnitLabel.toLowerCase()} in USD`}
+                      aria-label={`Price ${priceUnitLabel.toLowerCase()} in PKR`}
                       className={`${inputClass} pl-7 pr-24`}
                     />
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">
-                      USD · {priceUnitLabel.toLowerCase()}
+                      PKR · {priceUnitLabel.toLowerCase()}
                     </span>
                   </div>
                 </div>

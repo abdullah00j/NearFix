@@ -24,6 +24,7 @@ const notificationStyles: Record<
   payment: { icon: CircleDollarSign, label: "Payment" },
   review: { icon: Star, label: "Review" },
   account: { icon: CircleUserRound, label: "Account" },
+  promotion: { icon: Bell, label: "Promotion" },
 };
 export default function NotificationList({
   notifications,

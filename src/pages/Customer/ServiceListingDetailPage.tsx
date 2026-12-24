@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -17,24 +17,20 @@ import {
 import { formatCurrency } from "@/lib/utilFunctions";
 import ProviderProfilePageSkeleton from "../Common/Skeleton/ProviderProfilePageSkeleton";
 import { useCurrentUser } from "@/context/UserContext";
-import {
-  useCreateBooking,
-  useUploadBookingPhoto,
-} from "@/data/BOOKING/BookingMutations";
+import { useCreateBooking } from "@/data/BOOKING/BookingMutations";
 
 export default function ServiceListingDetailPage() {
+  const requestId = useRef(crypto.randomUUID());
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [bookingDate, setBookingDate] = useState("");
   const [bookingTime, setBookingTime] = useState("");
   const [bookingLocation, setBookingLocation] = useState("");
   const [bookingDescription, setBookingDescription] = useState("");
-  const [bookingPhotos, setBookingPhotos] = useState<string[]>([]);
   const { currentUser } = useCurrentUser();
   const createBooking = useCreateBooking();
-  const uploadPhoto = useUploadBookingPhoto();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { data, isLoading } = useListProviderServices();
+  const { data, isLoading, error, refetch } = useListProviderServices();
   const listing = data?.find(
     (service) =>
       service?.id === id &&
@@ -47,6 +43,15 @@ export default function ServiceListingDetailPage() {
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
     : 0;
 
+  if (error)
+    return (
+      <div role="alert" className="rounded-xl border border-line p-5">
+        <p>{error.message}</p>
+        <button className="underline" onClick={() => void refetch()}>
+          Retry
+        </button>
+      </div>
+    );
   if (isLoading) return <ProviderProfilePageSkeleton />;
 
   if (!listing || !listing.provider) {
@@ -70,9 +75,16 @@ export default function ServiceListingDetailPage() {
   }
 
   const provider = listing.provider;
+  const canBook =
+    provider.availabilityStatus === "ONLINE" &&
+    provider.userId !== currentUser?.id;
 
   const submitBooking = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!canBook) {
+      toast.error("This service is not currently available.");
+      return;
+    }
     if (!currentUser?.id) {
       toast.error("Your account is still loading. Please try again.");
       return;
@@ -87,7 +99,8 @@ export default function ServiceListingDetailPage() {
         location: bookingLocation.trim(),
         scheduledAt: new Date(`${bookingDate}T${bookingTime}`).toISOString(),
         agreedPrice: listing.price,
-        photos: bookingPhotos,
+        photos: [],
+        requestId: requestId.current,
       });
       navigate("/bookings");
     } catch {
@@ -105,9 +118,9 @@ export default function ServiceListingDetailPage() {
         Back to listings
       </Link>
       <article className="overflow-hidden rounded-3xl border border-line bg-[var(--panel)] shadow-sm">
-        {listing.imageUrl ? (
+        {listing.imageUrl?.[0] ? (
           <img
-            src={listing.imageUrl}
+            src={listing.imageUrl[0]}
             alt={listing.category}
             className="h-64 w-full object-cover md:h-80"
           />
@@ -183,12 +196,17 @@ export default function ServiceListingDetailPage() {
             </div>
             <button
               type="button"
+              disabled={!canBook}
               onClick={() => {
                 setShowBookingForm((open) => !open);
               }}
               className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              {showBookingForm ? "Close request" : "Book this service"}
+              {!canBook
+                ? "Currently unavailable"
+                : showBookingForm
+                  ? "Close request"
+                  : "Book this service"}
             </button>
           </div>
           {showBookingForm && (
@@ -241,33 +259,10 @@ export default function ServiceListingDetailPage() {
                   className="w-full resize-y rounded-xl border border-line bg-[var(--panel)] px-3 py-2.5 font-normal text-[var(--text)] placeholder:text-[var(--muted)]"
                 />
               </label>
-              <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
-                Photos (optional)
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="block w-full rounded-xl border border-line bg-[var(--panel)] px-3 py-2.5 text-sm font-normal"
-                  onChange={async (event) => {
-                    const files = Array.from(event.target.files ?? []);
-                    try {
-                      const paths = await Promise.all(
-                        files.map((file) => uploadPhoto.mutateAsync(file)),
-                      );
-                      setBookingPhotos((current) => [...current, ...paths]);
-                    } catch {
-                      // MutationCache reports upload failures through a toast.
-                    }
-                    event.target.value = "";
-                  }}
-                />
-              </label>
-              {bookingPhotos.length > 0 && (
-                <p className="sm:col-span-2 text-sm text-[var(--muted)]">
-                  {bookingPhotos.length} photo
-                  {bookingPhotos.length === 1 ? "" : "s"} attached.
-                </p>
-              )}
+              <p className="sm:col-span-2 text-sm text-[var(--muted)]">
+                Booking photos are temporarily restricted until
+                participant-scoped media access is verified.
+              </p>
               <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-[var(--muted)]">
                   The provider can propose changes to time, location, or fare
@@ -275,7 +270,7 @@ export default function ServiceListingDetailPage() {
                 </p>
                 <button
                   type="submit"
-                  disabled={createBooking.isPending || uploadPhoto.isPending}
+                  disabled={createBooking.isPending || !canBook}
                   className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                 >
                   {createBooking.isPending
@@ -295,7 +290,17 @@ export default function ServiceListingDetailPage() {
             Feedback from customers who hired this provider.
           </p>
         </div>
-        {reviewsQuery.isLoading ? (
+        {reviewsQuery.isError ? (
+          <p role="alert" className="text-sm">
+            Reviews unavailable.{" "}
+            <button
+              className="underline"
+              onClick={() => void reviewsQuery.refetch()}
+            >
+              Retry
+            </button>
+          </p>
+        ) : reviewsQuery.isLoading ? (
           <Loader label="Loading reviews..." />
         ) : reviews.length === 0 ? (
           <p className="rounded-xl border border-line bg-[var(--panel)] p-5 text-sm text-[var(--muted)]">

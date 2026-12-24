@@ -25,7 +25,12 @@ function notificationType(title: string): NotificationType {
   if (value.includes("message")) return "message";
   if (value.includes("payment") || value.includes("payout")) return "payment";
   if (value.includes("review")) return "review";
-  if (value.includes("promotion") || value.includes("coupon") || value.includes("offer")) return "promotion";
+  if (
+    value.includes("promotion") ||
+    value.includes("coupon") ||
+    value.includes("offer")
+  )
+    return "promotion";
   return "account";
 }
 
@@ -74,7 +79,9 @@ export async function updateNotification(input: {
   id: string;
   isRead: boolean;
 }) {
-  const { data, errors } = await client.models.Notification.update(input);
+  const { data, errors } = await client.models.Notification.update(
+    input as unknown as Parameters<typeof client.models.Notification.update>[0],
+  );
   throwModelErrors(errors, "Unable to update notification.");
   return data;
 }

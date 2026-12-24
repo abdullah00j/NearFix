@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import ServiceProviderHeader from "../../components/Pages/CUSTOMER/ServiceProvider/ServiceProviderHeader";
 import ServiceProviderBar from "../../components/Pages/CUSTOMER/ServiceProvider/ServiceProviderBar";
 import ServiceProviderListing from "../../components/Pages/CUSTOMER/ServiceProvider/ServiceProviderListing";
@@ -22,36 +22,31 @@ export default function ServiceProvidersPage() {
   const [category, setCategory] = useState("All categories");
   const [availableOnly, setAvailableOnly] = useState(false);
   const { currentUser } = useCurrentUser();
-  const { data, isLoading } = useListProviderServices(currentUser?.id);
+  const { data, isLoading, error, refetch } = useListProviderServices(
+    currentUser?.id,
+  );
   const favouritesQuery = useCustomerFavourites(currentUser?.id);
-  // const toggleFavourite = useToggleCustomerFavourite();
-
-  const [providerServiceList, setProviderServiceList] = useState(data ?? []);
-
-  const intialRun = useRef(false);
-
-  useEffect(() => {
-    if (data && !intialRun.current) {
-      intialRun.current = true;
-      setProviderServiceList(data ?? []);
-    }
-  }, [data]);
+  const toggleFavourite = useToggleCustomerFavourite();
+  const toggleSaved = (serviceId: string) => {
+    if (currentUser?.id)
+      void toggleFavourite.mutate({
+        userId: currentUser.id,
+        providerService: serviceId,
+      });
+  };
 
   const favouriteProviderIds = useMemo(
     () => new Set((favouritesQuery.data ?? []).map(({ id }) => id)),
     [favouritesQuery.data],
   );
 
-
-
-
   const providers = useMemo(
     () =>
-      (providerServiceList ?? [])
+      (data ?? [])
         .filter(
           (service) =>
             service !== null &&
-            // service.isActive &&
+            service.isActive &&
             service.provider?.verificationStatus === "APPROVED",
         )
         .map((service) => {
@@ -105,6 +100,15 @@ export default function ServiceProvidersPage() {
     });
   }, [availableOnly, category, providers, search]);
 
+  if (error)
+    return (
+      <div role="alert" className="rounded-xl border border-line p-5">
+        <p>{error.message}</p>
+        <button className="underline" onClick={() => void refetch()}>
+          Retry
+        </button>
+      </div>
+    );
   if (isLoading) return <ServiceProvidersPageSkeleton />;
 
   return (
@@ -124,7 +128,7 @@ export default function ServiceProvidersPage() {
       <ServiceProviderListing
         filteredProviders={filteredProviders}
         favouriteProviderIds={favouriteProviderIds}
-        onToggleFavourite={toggleFavourtie}
+        onToggleFavourite={toggleSaved}
       />
     </section>
   );
