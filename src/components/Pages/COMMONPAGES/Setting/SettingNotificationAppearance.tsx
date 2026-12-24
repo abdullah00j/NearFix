@@ -27,7 +27,7 @@ export default function SettingNotificationAppearance({
           <div>
             <h2 className="font-semibold">Notification preferences</h2>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Choose which notifications you want NearFix to send.
+              Choose which in-app updates you see on this browser.
             </p>
           </div>
         </div>

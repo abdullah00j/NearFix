@@ -50,7 +50,7 @@ const UserSideBar = {
       icon: CalendarDays,
     },
     {
-      name: "AI Assistant",
+      name: "Request helper",
       path: "/ai-assistant",
       icon: Sparkles,
     },
@@ -108,7 +108,7 @@ const ProviderSideBar = {
       icon: CalendarDays,
     },
     {
-      name: "AI Assistant",
+      name: "Request helper",
       path: "/ai-assistant",
       icon: Sparkles,
     },

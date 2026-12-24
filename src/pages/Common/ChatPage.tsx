@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Send } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
-import Loader from "@/components/common/Loader";
+import ScreenSkeleton from "@/components/common/ScreenSkeleton";
+import QueryError from "@/components/common/QueryError";
 import { useCurrentUser } from "@/context/UserContext";
 import { useBookingMessages, useBookings } from "@/data/BOOKING/BookingQueries";
 import { useSendBookingMessage } from "@/data/BOOKING/BookingMutations";
@@ -46,10 +47,15 @@ export default function ChatPage() {
         </Link>
       </section>
     );
-  if (bookingsQuery.isLoading)
+  if (bookingsQuery.isError)
     return (
-      <Loader label="Loading conversation..." />
+      <QueryError
+        message={bookingsQuery.error.message}
+        retry={() => void bookingsQuery.refetch()}
+      />
     );
+  if (bookingsQuery.isLoading)
+    return <ScreenSkeleton label="Loading conversation..." />;
   if (!booking)
     return (
       <section className="mx-auto max-w-3xl rounded-2xl border border-line bg-[var(--panel)] p-8 text-center">
@@ -86,8 +92,13 @@ export default function ChatPage() {
         </div>
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        {messagesQuery.isLoading ? (
-          <Loader label="Loading messages..." />
+        {messagesQuery.isError ? (
+          <QueryError
+            message={messagesQuery.error.message}
+            retry={() => void messagesQuery.refetch()}
+          />
+        ) : messagesQuery.isLoading ? (
+          <ScreenSkeleton label="Loading messages..." />
         ) : messagesQuery.data?.length ? (
           messagesQuery.data.map((item) => {
             const mine = item.senderId === currentUser?.id;
@@ -133,7 +144,9 @@ export default function ChatPage() {
           className="min-h-11 flex-1 resize-none rounded-xl border border-line bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-primary"
         />
         <button
-          disabled={!message.trim() || sendMessage.isPending}
+          disabled={
+            !message.trim() || sendMessage.isPending || messagesQuery.isError
+          }
           aria-label="Send message"
           className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-white disabled:opacity-50"
         >

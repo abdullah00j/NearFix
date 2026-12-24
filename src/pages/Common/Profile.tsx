@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  ChevronDown,
-  ImagePlus,
-  Info,
-  Trash2,
-  UserRound,
-} from "lucide-react";
+import { Camera, ChevronDown, ImagePlus, UserRound } from "lucide-react";
 import {
   useCurrentUserProfileQuery,
   useUserProfileImageUrl,
@@ -19,17 +12,10 @@ import {
 import ProfileSkeleton from "./Skeleton/ProfileSkeleton";
 import CommonPageHeader from "@/components/Pages/COMMONPAGES/Shared/CommonPageHeader";
 import ProviderDetails from "@/components/Pages/COMMONPAGES/Profile/ProviderDetails";
+import WorkspaceControls from "@/components/Pages/COMMONPAGES/Profile/WorkspaceControls";
 import { useProvider } from "@/context/ProviderContext";
 
 type Theme = "Light" | "Dark" | "System";
-
-type Device = {
-  id: number;
-  os: string;
-  browser: string;
-  location: string;
-  current: boolean;
-};
 
 const Profile = () => {
   const userQuery = useCurrentUserProfileQuery();
@@ -41,10 +27,7 @@ const Profile = () => {
   const [name, setName] = useState<string | null>(null);
   const updateForm = useUpdateCurrentUserForm();
 
-  const {
-    currentProvider,
-    loading: providerLoading,
-  } = useProvider();
+  const { currentProvider, loading: providerLoading } = useProvider();
 
   const userProfile = {
     name: user?.name ?? "",
@@ -85,18 +68,6 @@ const Profile = () => {
     window.dispatchEvent(new Event("nearfix:themechange"));
   }, [effectiveTheme]);
 
-  const [newsletterEnabled, setNewsletterEnabled] = useState(true);
-
-  const [devices, setDevices] = useState<Device[]>([
-    {
-      id: 1,
-      os: "Windows 10",
-      browser: "Chrome 153",
-      location: "101.53.234.32",
-      current: true,
-    },
-  ]);
-
   const handleChangePhoto = () => {
     photoInputRef.current?.click();
   };
@@ -115,15 +86,6 @@ const Profile = () => {
     }
   };
 
-  const handleNewsletterToggle = () => {
-    setNewsletterEnabled((previous) => !previous);
-  };
-
-  const handleRemoveDevice = (deviceId: number) => {
-    setDevices((previousDevices) =>
-      previousDevices.filter((device) => device.id !== deviceId),
-    );
-  };
   const handleNameBlur = () => {
     const trimmedName = (name ?? user?.name ?? "").trim();
     if (!trimmedName || !user) return;
@@ -135,9 +97,19 @@ const Profile = () => {
     setName(event.target.value);
   };
 
-  if (loading) {
-    return <ProfileSkeleton />;
-  }
+  if (loading) return <ProfileSkeleton />;
+  if (userQuery.isError)
+    return (
+      <div className="rounded-xl border border-line p-6">
+        <p role="alert">{userQuery.error.message}</p>
+        <button
+          className="mt-3 underline"
+          onClick={() => void userQuery.refetch()}
+        >
+          Retry
+        </button>
+      </div>
+    );
 
   return (
     <main
@@ -524,375 +496,7 @@ const Profile = () => {
           </div>
         </section>
 
-        {/* =================================================
-            NOTIFICATIONS
-        ================================================= */}
-
-        <section
-          className={`
-            mt-10
-            border-t
-            pt-10
-            border-slate-200 dark:border-[#303030]
-          `}
-        >
-          <h2
-            className={`
-              text-lg
-              font-medium
-              text-slate-900 dark:text-slate-100
-            `}
-          >
-            Notifications
-          </h2>
-
-          <div className="mt-5">
-            <div
-              className="
-                flex
-                items-center
-                justify-between
-                gap-5
-              "
-            >
-              <div>
-                <h3
-                  className={`
-                    text-sm
-                    font-medium
-                    text-slate-900 dark:text-slate-100
-                  `}
-                >
-                  Newsletter
-                </h3>
-
-                <p
-                  className={`
-                    mt-1
-                    text-sm
-                    text-slate-500 dark:text-slate-400
-                  `}
-                >
-                  Receive newsletters, promotions and news from Magnific
-                </p>
-              </div>
-
-              {/* Toggle */}
-
-              <button
-                type="button"
-                onClick={handleNewsletterToggle}
-                aria-label="Toggle newsletter notifications"
-                aria-pressed={newsletterEnabled}
-                className={`
-                  relative
-                  h-5
-                  w-10
-                  shrink-0
-                  rounded-full
-                  
-                  duration-200
-                  ${newsletterEnabled ? "bg-[#14b8a6]" : "bg-[#676868]"}
-                `}
-              >
-                <span
-                  className={`
-                    absolute
-                    top-0.5
-                    h-4
-                    w-4
-                    rounded-full
-                    bg-white
-                    shadow-sm
-                    
-                    ${newsletterEnabled ? "left-[22px]" : "left-0.5"}
-                  `}
-                />
-              </button>
-            </div>
-
-            <p
-              className={`
-                mt-5
-                max-w-[1100px]
-                text-xs
-                leading-5
-                text-slate-500 dark:text-slate-400
-              `}
-            >
-              Magnific will process your data to send you information about our
-              products and services, promotions, surveys, raffles, based on our
-              legitimate interest, and updates from the creators you follow if
-              you have consented to this. Your data will not be disclosed to
-              third parties. They will be communicated outside the EU under the
-              terms of the privacy policy.
-            </p>
-
-            <button
-              type="button"
-              className="
-                mt-2
-                inline-flex
-                items-center
-                gap-1
-                text-xs
-                font-medium
-                text-blue-500
-                hover:underline
-              "
-            >
-              More information
-              <Info size={13} />
-            </button>
-          </div>
-        </section>
-
-        {/* =================================================
-            SESSIONS & DEVICES
-        ================================================= */}
-
-        <section
-          className={`
-            mt-10
-            border-t
-            pt-10
-            border-slate-200 dark:border-[#303030]
-          `}
-        >
-          {/* Heading */}
-
-          <div className="flex flex-wrap items-center gap-3">
-            <h2
-              className={`
-                text-lg
-                font-medium
-                text-slate-900 dark:text-slate-100
-              `}
-            >
-              Sessions & devices
-            </h2>
-
-            <span
-              className={`
-                rounded-full
-                px-3
-                py-1
-                text-xs
-                font-medium
-                bg-slate-100 text-slate-700 dark:bg-[#252525] dark:text-slate-300
-              `}
-            >
-              {devices.length}/3 devices
-            </span>
-          </div>
-
-          <p
-            className={`
-              mt-5
-              text-sm
-              text-slate-500 dark:text-slate-400
-            `}
-          >
-            For security reasons, each account is limited to three connected
-            devices.
-          </p>
-
-          {/* Device Table */}
-
-          <div className="mt-7 overflow-x-auto">
-            <table className="w-full min-w-[750px] text-left">
-              <thead>
-                <tr
-                  className={`
-                    border-b
-                    border-slate-200 dark:border-[#303030]
-                  `}
-                >
-                  <th
-                    className={`
-                      px-4
-                      py-3
-                      text-xs
-                      font-medium
-                      text-slate-800 dark:text-slate-200
-                    `}
-                  >
-                    OS
-                  </th>
-
-                  <th
-                    className={`
-                      px-4
-                      py-3
-                      text-xs
-                      font-medium
-                      text-slate-800 dark:text-slate-200
-                    `}
-                  >
-                    Browser
-                  </th>
-
-                  <th
-                    className={`
-                      px-4
-                      py-3
-                      text-xs
-                      font-medium
-                      text-slate-800 dark:text-slate-200
-                    `}
-                  >
-                    Location
-                  </th>
-
-                  <th
-                    className={`
-                      px-4
-                      py-3
-                      text-xs
-                      font-medium
-                      text-slate-800 dark:text-slate-200
-                    `}
-                  >
-                    Last session
-                  </th>
-
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-
-              <tbody>
-                {devices.map((device) => (
-                  <tr
-                    key={device.id}
-                    className={`
-                      border-b
-                      border-slate-200 dark:border-[#303030]
-                    `}
-                  >
-                    {/* OS */}
-
-                    <td
-                      className={`
-                        px-4
-                        py-5
-                        text-sm
-                        text-slate-900 dark:text-slate-100
-                      `}
-                    >
-                      {device.os}
-                    </td>
-
-                    {/* Browser */}
-
-                    <td
-                      className={`
-                        px-4
-                        py-5
-                        text-sm
-                        text-slate-500 dark:text-slate-400
-                      `}
-                    >
-                      {device.browser}
-                    </td>
-
-                    {/* Location */}
-
-                    <td
-                      className={`
-                        px-4
-                        py-5
-                        text-sm
-                        text-slate-500 dark:text-slate-400
-                      `}
-                    >
-                      {device.location}
-                    </td>
-
-                    {/* Last Session */}
-
-                    <td className="px-4 py-5">
-                      <div
-                        className={`
-                          flex
-                          items-center
-                          gap-2
-                          text-sm
-                          text-slate-500 dark:text-slate-400
-                        `}
-                      >
-                        <span
-                          className="
-                            h-1.5
-                            w-1.5
-                            rounded-full
-                            bg-emerald-500
-                          "
-                        />
-
-                        {device.current
-                          ? "This device"
-                          : "Last active recently"}
-                      </div>
-                    </td>
-
-                    {/* Delete Device */}
-
-                    <td className="px-4 py-5 text-right">
-                      {!device.current && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveDevice(device.id)}
-                          aria-label="Remove device"
-
-                          className="
-                            text-slate-400
-                            
-                            hover:text-red-500
-                          "
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* =================================================
-            DELETE ACCOUNT
-        ================================================= */}
-
-        <section
-          className={`
-            mt-10
-            border-t
-            pt-10
-            pb-12
-            border-slate-200 dark:border-[#303030]
-          `}
-        >
-          <button
-            type="button"
-            disabled={true}
-            // onClick={}
-            className="
-              rounded-lg
-              bg-[#0f766e]
-              px-4
-              py-2.5
-              text-sm
-              font-medium
-              text-white
-              
-              hover:bg-[#14b8a6]
-            "
-          >
-            Delete account
-          </button>
-        </section>
+        <WorkspaceControls />
       </div>
     </main>
   );

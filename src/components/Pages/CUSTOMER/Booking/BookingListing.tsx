@@ -130,7 +130,7 @@ export default function BookingListing({
                         {booking.location}
                       </span>
                       <span className="font-medium text-[var(--text)]">
-                        ${booking.price}
+                        PKR {booking.price}
                       </span>
                     </div>
                   </div>

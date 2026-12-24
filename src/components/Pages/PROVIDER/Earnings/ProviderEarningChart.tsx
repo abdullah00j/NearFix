@@ -25,7 +25,7 @@ function ProviderEarningChart({
             </p>
           </div>
           <span className="rounded-lg bg-panel-soft px-2.5 py-1.5 text-xs text-[var(--muted)]">
-            USD · Estimated
+            PKR · Estimated
           </span>
         </div>
         <div className="h-72 px-3 pb-4 pt-5 md:px-5">

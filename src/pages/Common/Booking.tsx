@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import Loader from "@/components/common/Loader";
+import ScreenSkeleton from "@/components/common/ScreenSkeleton";
 import { useCurrentUser } from "@/context/UserContext";
 import { useBookings } from "@/data/BOOKING/BookingQueries";
 import {
@@ -23,6 +23,8 @@ import type {
   BookingStatus,
 } from "@/data/BOOKING/BookingServices";
 
+import ReviewBookingPanel from "@/components/Pages/COMMONPAGES/Booking/ReviewBookingPanel";
+import { formatCurrency } from "@/lib/utilFunctions";
 const filters = [
   "ALL",
   "PENDING",
@@ -160,8 +162,18 @@ export default function Booking() {
         </label>
       </div>
 
-      {bookingsQuery.isLoading ? (
-        <Loader label="Loading bookings..." />
+      {bookingsQuery.isError ? (
+        <div className="rounded-xl border border-line p-6">
+          <p role="alert">{bookingsQuery.error.message}</p>
+          <button
+            className="mt-3 underline"
+            onClick={() => void bookingsQuery.refetch()}
+          >
+            Retry
+          </button>
+        </div>
+      ) : bookingsQuery.isLoading ? (
+        <ScreenSkeleton label="Loading bookings..." />
       ) : visible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-[var(--panel)] px-5 py-14 text-center">
           <CalendarDays className="mx-auto text-primary" />
@@ -203,7 +215,7 @@ export default function Booking() {
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-semibold text-primary">
-                    ${booking.price}
+                    {formatCurrency(booking.price)}
                   </p>
                   <p className="text-xs text-[var(--muted)]">
                     {isProvider
@@ -264,8 +276,8 @@ export default function Booking() {
                       {booking.proposedLocation || booking.location}
                     </p>
                     <p>
-                      <strong>Fare:</strong> $
-                      {booking.proposedPrice ?? booking.price}
+                      <strong>Fare:</strong>{" "}
+                      {formatCurrency(booking.proposedPrice ?? booking.price)}
                     </p>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -273,7 +285,11 @@ export default function Booking() {
                       disabled={respond.isPending}
                       onClick={() =>
                         void withAction(() =>
-                          respond.mutateAsync({ id: booking.id, allow: true }),
+                          respond.mutateAsync({
+                            id: booking.id,
+                            allow: true,
+                            expectedUpdatedAt: booking.updatedAt,
+                          }),
                         )
                       }
                       className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
@@ -285,7 +301,11 @@ export default function Booking() {
                       disabled={respond.isPending}
                       onClick={() =>
                         void withAction(() =>
-                          respond.mutateAsync({ id: booking.id, allow: false }),
+                          respond.mutateAsync({
+                            id: booking.id,
+                            allow: false,
+                            expectedUpdatedAt: booking.updatedAt,
+                          }),
                         )
                       }
                       className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium"
@@ -313,6 +333,7 @@ export default function Booking() {
                     void withAction(() =>
                       propose.mutateAsync({
                         id: booking.id,
+                        expectedUpdatedAt: editingBooking.updatedAt,
                         scheduledAt: new Date(`${date}T${time}`).toISOString(),
                         location: String(form.get("location")),
                         price: Number(form.get("price")),
@@ -393,6 +414,14 @@ export default function Booking() {
                 </form>
               )}
 
+              {!isProvider && booking.status === "COMPLETED" && userId && (
+                <ReviewBookingPanel bookingId={booking.id} userId={userId} />
+              )}
+              {booking.arrivedAt && (
+                <p className="text-sm text-[var(--muted)]">
+                  Provider arrived: {formatDate(booking.arrivedAt)}
+                </p>
+              )}
               <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
                 <span className="text-xs text-[var(--muted)]">
                   Booking #{booking.id}
@@ -427,6 +456,7 @@ export default function Booking() {
                               void withAction(() =>
                                 updateStatus.mutateAsync({
                                   id: booking.id,
+                                  expectedUpdatedAt: booking.updatedAt,
                                   status: "ACCEPTED",
                                 }),
                               )
@@ -442,6 +472,7 @@ export default function Booking() {
                               void withAction(() =>
                                 updateStatus.mutateAsync({
                                   id: booking.id,
+                                  expectedUpdatedAt: booking.updatedAt,
                                   status: "CANCELED",
                                 }),
                               )
@@ -455,12 +486,34 @@ export default function Booking() {
                     )}
                   {isProvider &&
                     booking.status === "ACCEPTED" &&
+                    !booking.arrivedAt &&
+                    booking.changeStatus !== "PENDING" && (
+                      <button
+                        type="button"
+                        disabled={updateStatus.isPending}
+                        onClick={() =>
+                          void withAction(() =>
+                            updateStatus.mutateAsync({
+                              id: booking.id,
+                              status: "ARRIVED",
+                              expectedUpdatedAt: booking.updatedAt,
+                            }),
+                          )
+                        }
+                        className="rounded-lg border border-line px-3 py-2 text-sm font-medium"
+                      >
+                        Mark arrived
+                      </button>
+                    )}
+                  {isProvider &&
+                    booking.status === "ACCEPTED" &&
                     booking.changeStatus !== "PENDING" && (
                       <button
                         onClick={() =>
                           void withAction(() =>
                             updateStatus.mutateAsync({
                               id: booking.id,
+                              expectedUpdatedAt: booking.updatedAt,
                               status: "IN_PROGRESS",
                             }),
                           )
@@ -478,6 +531,7 @@ export default function Booking() {
                           void withAction(() =>
                             updateStatus.mutateAsync({
                               id: booking.id,
+                              expectedUpdatedAt: booking.updatedAt,
                               status: "COMPLETED",
                             }),
                           )
@@ -494,6 +548,7 @@ export default function Booking() {
                           void withAction(() =>
                             updateStatus.mutateAsync({
                               id: booking.id,
+                              expectedUpdatedAt: booking.updatedAt,
                               status: "CANCELED",
                             }),
                           )

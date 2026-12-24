@@ -1,8 +1,9 @@
-import { fetchAuthSession } from "aws-amplify/auth";
+import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
 import { getUrl, uploadData } from "aws-amplify/storage";
 import { client } from "@/lib/amplify";
 import { throwModelErrors } from "@/lib/errors";
 
+import { nearFixCommand } from "./NearFixCommand";
 export type BookingRole = "CUSTOMER" | "PROVIDER";
 export type BookingStatus =
   "PENDING" | "ACCEPTED" | "IN_PROGRESS" | "COMPLETED" | "CANCELED";
@@ -28,6 +29,7 @@ export type BookingRecord = {
   proposalNote?: string | null;
   photos: string[];
   canceledReason?: string | null;
+  arrivedAt?: string | null;
 };
 
 export async function createBooking(input: {
@@ -40,15 +42,20 @@ export async function createBooking(input: {
   scheduledAt: string;
   agreedPrice: number;
   photos: string[];
+  requestId: string;
 }) {
-  const result = await client.models.Booking.create({
-    ...input,
-    status: "PENDING",
-    changeStatus: "NONE",
+  const id = await nearFixCommand("CREATE_BOOKING", {
+    serviceId: input.providerServiceId,
+    location: input.location,
+    description: input.description,
+    scheduledAt: input.scheduledAt,
+    photos: input.photos,
+    requestId: input.requestId,
   });
-  throwModelErrors(result.errors, "Unable to send booking request.");
-  if (!result.data) throw new Error("Booking request was not created.");
-  return result.data;
+  const { data, errors } = await client.models.Booking.get({ id });
+  throwModelErrors(errors, "Unable to load the booking.");
+  if (!data) throw new Error("Booking not found after creation.");
+  return data;
 }
 
 export async function listBookings(
@@ -122,6 +129,7 @@ export async function listBookings(
       proposedPrice: booking.proposedPrice,
       proposalNote: booking.proposalNote,
       canceledReason: booking.canceledReason,
+      arrivedAt: booking.arrivedAt,
       photos: await Promise.all(
         (booking.photos ?? []).map(async (path) => {
           try {
@@ -220,6 +228,7 @@ export async function proposeBookingChange(input: {
   location: string;
   price: number;
   note: string;
+  expectedUpdatedAt?: string;
 }) {
   if (
     !input.location.trim() ||
@@ -227,21 +236,27 @@ export async function proposeBookingChange(input: {
     input.price < 0
   )
     throw new Error("Enter a valid location and fare.");
-  const { data, errors } = await client.models.Booking.update({
+  const { data: booking, errors } = await client.models.Booking.get({
     id: input.id,
-    proposedScheduledAt: input.scheduledAt,
-    proposedLocation: input.location.trim(),
-    proposedPrice: input.price,
-    proposalNote: input.note.trim() || null,
-    changeStatus: "PENDING",
   });
-  throwModelErrors(errors, "Unable to send proposed changes.");
-  return data;
+  throwModelErrors(errors, "Unable to load booking.");
+  if (!booking) throw new Error("Booking not found.");
+  const id = await nearFixCommand("BOOKING_ACTION", {
+    bookingId: input.id,
+    expectedUpdatedAt: input.expectedUpdatedAt ?? booking.updatedAt,
+    action: "PROPOSE",
+    scheduledAt: input.scheduledAt,
+    location: input.location,
+    price: input.price,
+    note: input.note,
+  });
+  return (await client.models.Booking.get({ id })).data;
 }
 
 export async function respondToBookingChange(input: {
   id: string;
   allow: boolean;
+  expectedUpdatedAt?: string;
 }) {
   const { data: booking, errors: readErrors } = await client.models.Booking.get(
     { id: input.id },
@@ -249,35 +264,46 @@ export async function respondToBookingChange(input: {
   throwModelErrors(readErrors, "Unable to load this booking.");
   if (!booking || booking.changeStatus !== "PENDING")
     throw new Error("There is no pending change request.");
-  const { data, errors } = await client.models.Booking.update({
-    id: booking.id,
-    ...(input.allow
-      ? {
-          scheduledAt: booking.proposedScheduledAt ?? booking.scheduledAt,
-          location: booking.proposedLocation ?? booking.location,
-          agreedPrice: booking.proposedPrice ?? booking.agreedPrice,
-          changeStatus: "NONE" as const,
-        }
-      : { changeStatus: "REJECTED" as const }),
-    proposedScheduledAt: null,
-    proposedLocation: null,
-    proposedPrice: null,
-    proposalNote: null,
+  const id = await nearFixCommand("BOOKING_ACTION", {
+    bookingId: booking.id,
+    expectedUpdatedAt: input.expectedUpdatedAt ?? booking.updatedAt,
+    action: input.allow ? "APPROVE" : "REJECT",
   });
-  throwModelErrors(errors, "Unable to respond to the change request.");
-  return data;
+  return (await client.models.Booking.get({ id })).data;
 }
 
 export async function updateBookingStatus(input: {
   id: string;
-  status: BookingStatus;
+  status: BookingStatus | "ARRIVED";
+  expectedUpdatedAt?: string;
 }) {
-  const { data, errors } = await client.models.Booking.update({
+  const { data: booking, errors } = await client.models.Booking.get({
     id: input.id,
-    status: input.status,
   });
-  throwModelErrors(errors, "Unable to update booking status.");
-  return data;
+  throwModelErrors(errors, "Unable to load booking.");
+  if (!booking) throw new Error("Booking not found.");
+  const { userId } = await getCurrentUser();
+  const action =
+    input.status === "ARRIVED"
+      ? "ARRIVE"
+      : input.status === "ACCEPTED"
+        ? "ACCEPT"
+        : input.status === "IN_PROGRESS"
+          ? "START"
+          : input.status === "COMPLETED"
+            ? "COMPLETE"
+            : input.status === "CANCELED"
+              ? booking.providerUserId === userId
+                ? "DECLINE"
+                : "CANCEL"
+              : null;
+  if (!action) throw new Error("Unsupported booking status.");
+  const id = await nearFixCommand("BOOKING_ACTION", {
+    bookingId: booking.id,
+    expectedUpdatedAt: input.expectedUpdatedAt ?? booking.updatedAt,
+    action,
+  });
+  return (await client.models.Booking.get({ id })).data;
 }
 
 export async function listBookingMessages(bookingId: string) {
@@ -396,10 +422,9 @@ export async function sendBookingMessage(input: {
   }
   const message = input.message.trim();
   if (!message) throw new Error("Write a message first.");
-  const { data, errors } = await messageModel.create({
-    ...input,
+  const id = await nearFixCommand("MESSAGE", {
+    bookingId: input.bookingId,
     message,
   });
-  throwModelErrors(errors, "Unable to send message.");
-  return data;
+  return (await messageModel.get({ id })).data;
 }

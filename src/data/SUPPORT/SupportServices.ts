@@ -2,6 +2,7 @@ import { client } from "@/lib/amplify";
 import { throwModelErrors } from "@/lib/errors";
 import { recordAdminAuditLog } from "@/data/ADMIN/AuditLogServices";
 
+import { nearFixCommand } from "@/data/BOOKING/NearFixCommand";
 export type SupportRole = "CUSTOMER" | "PROVIDER";
 
 export async function listSupportTickets(userId: string) {
@@ -41,15 +42,15 @@ export async function createSupportTicket(input: {
   if (complaint.length < 10) {
     throw new Error("Please describe the issue in at least 10 characters.");
   }
-  const { data, errors } = await client.models.Support.create({
-    userId: input.userId,
-    submitterRole: input.submitterRole,
-    againstUserId: input.againstUserId.trim() || null,
-    complaint,
-    status: "OPEN",
+  const id = await nearFixCommand("SUPPORT", {
+    role: input.submitterRole,
+    complaint: input.againstUserId.trim()
+      ? `${complaint} (reported account: ${input.againstUserId.trim()})`
+      : complaint,
   });
-  throwModelErrors(errors, "Unable to submit support request.");
-  if (!data) throw new Error("Support request was not created.");
+  const { data, errors } = await client.models.Support.get({ id });
+  throwModelErrors(errors, "Unable to load support request.");
+  if (!data) throw new Error("Support request unavailable.");
   return data;
 }
 
@@ -76,7 +77,7 @@ export async function updateAdminSupportTicket(input: {
     adminResponse: input.adminResponse.trim() || null,
     resolvedBy: input.status === "RESOLVED" ? input.resolvedBy : null,
     resolvedAt: input.status === "RESOLVED" ? new Date().toISOString() : null,
-  });
+  } as unknown as Parameters<typeof client.models.Support.update>[0]);
   throwModelErrors(result.errors, "Unable to update support ticket.");
   if (!result.data) throw new Error("Support ticket was not updated.");
   await recordAdminAuditLog({

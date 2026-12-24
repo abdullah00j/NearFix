@@ -126,7 +126,7 @@ export default function ServiceManagement() {
                   <td className="whitespace-nowrap px-4 py-3 font-medium">
                     {new Intl.NumberFormat(undefined, {
                       style: "currency",
-                      currency: "USD",
+                      currency: "PKR",
                     }).format(service.price)}
                   </td>
                   <td

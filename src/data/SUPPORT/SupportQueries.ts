@@ -13,6 +13,8 @@ export const useSupportTickets = (userId?: string) => {
   const query = useQuery({
     queryKey,
     queryFn: () => listSupportTickets(userId!),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
     enabled: Boolean(userId),
   });
   useEffect(() => {

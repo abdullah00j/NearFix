@@ -8,7 +8,11 @@ import {
   uploadProviderServiceImage,
   updateMyProviderProfile,
 } from "./ProviderServices";
-import { providerApplicationKeys, serviceListingKeys } from "./ProviderKeys";
+import {
+  providerApplicationKeys,
+  serviceListingKeys,
+  providerProfileKeys,
+} from "./ProviderKeys";
 
 // PROVIDER APPLICATION
 export const useCreateProviderApplication = () => {

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import CommonPageHeader from "@/components/Pages/COMMONPAGES/Shared/CommonPageHeader";
-import Loader from "@/components/common/Loader";
+import ScreenSkeleton from "@/components/common/ScreenSkeleton";
+import QueryError from "@/components/common/QueryError";
 import NotificationList from "@/components/Pages/COMMONPAGES/Notifications/NotificationList";
 import { useCurrentUser } from "@/context/UserContext";
 import { useNotifications } from "@/data/NOTIFICATION/NotificationQueries";
@@ -49,16 +50,26 @@ export default function NotificationsPage() {
   const [dismissedBookingEvents, setDismissedBookingEvents] = useState<
     string[]
   >([]);
-  const [preferences, setPreferences] = useState(() => getNotificationPreferences(userId));
+  const [preferences, setPreferences] = useState(() =>
+    getNotificationPreferences(userId),
+  );
   useEffect(() => {
-    const refreshPreferences = () => setPreferences(getNotificationPreferences(userId));
+    const refreshPreferences = () =>
+      setPreferences(getNotificationPreferences(userId));
     refreshPreferences();
-    window.addEventListener("nearfix:notification-preferences-changed", refreshPreferences);
+    window.addEventListener(
+      "nearfix:notification-preferences-changed",
+      refreshPreferences,
+    );
     setReadBookingEvents(loadIds("nearfix:read-booking-notifications", userId));
     setDismissedBookingEvents(
       loadIds("nearfix:dismissed-booking-notifications", userId),
     );
-    return () => window.removeEventListener("nearfix:notification-preferences-changed", refreshPreferences);
+    return () =>
+      window.removeEventListener(
+        "nearfix:notification-preferences-changed",
+        refreshPreferences,
+      );
   }, [userId]);
 
   const bookingNotifications = useMemo<NotificationItem[]>(
@@ -118,7 +129,13 @@ export default function NotificationsPage() {
     ...(notificationsQuery.data ?? []),
     ...(preferences.bookingUpdates ? bookingNotifications : []),
     ...(preferences.messages ? messageNotifications : []),
-  ].filter((item) => item.type !== "promotion" || preferences.promotions)
+  ]
+    .filter(
+      (item) =>
+        (item.type !== "promotion" || preferences.promotions) &&
+        (item.type !== "booking" || preferences.bookingUpdates) &&
+        (item.type !== "message" || preferences.messages),
+    )
     .sort((a, b) => b.time.localeCompare(a.time));
   const markAllAsRead = async () => {
     const persistedUnread = notifications.filter(
@@ -187,10 +204,21 @@ export default function NotificationsPage() {
           </button>
         }
       />
-      {notificationsQuery.isLoading ||
-      bookingsQuery.isLoading ||
-      incomingMessagesQuery.isLoading ? (
-        <Loader label="Loading notifications..." />
+      {notificationsQuery.isError ||
+      bookingsQuery.isError ||
+      incomingMessagesQuery.isError ? (
+        <QueryError
+          message="Some notifications are unavailable. Retry to refresh your inbox."
+          retry={() => {
+            void notificationsQuery.refetch();
+            void bookingsQuery.refetch();
+            void incomingMessagesQuery.refetch();
+          }}
+        />
+      ) : notificationsQuery.isLoading ||
+        bookingsQuery.isLoading ||
+        incomingMessagesQuery.isLoading ? (
+        <ScreenSkeleton label="Loading notifications..." />
       ) : (
         <NotificationList
           notifications={notifications}

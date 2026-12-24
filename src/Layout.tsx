@@ -6,7 +6,6 @@ import { useCurrentUser } from "./context/UserContext";
 import AdminSidebar from "./testing/AdminSidebar";
 import { flags } from "./testing/flags";
 import { useState } from "react";
-import LiveCustomerToast from "./components/common/LiveCustomerToast";
 import LiveBookingAlert from "./components/common/LiveBookingAlert";
 
 function Layout({ children }: { children: React.ReactNode }) {
@@ -48,7 +47,6 @@ function Layout({ children }: { children: React.ReactNode }) {
           <AppWrapper>{children}</AppWrapper>
         </main>
       </div>
-      {role?.includes("ADMIN") && <LiveCustomerToast />}
       {(role?.includes("CUSTOMER") || role?.includes("PROVIDER")) && (
         <LiveBookingAlert />
       )}

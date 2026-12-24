@@ -78,7 +78,7 @@ export default function BookingHistoryNotifcationListing({
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
                       <span>{activity.location}</span>
                       <span className="font-semibold text-[var(--text)]">
-                        ${activity.price}
+                        PKR {activity.price}
                       </span>
                     </div>
                     {activity.status === "CANCELED" &&

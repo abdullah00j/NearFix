@@ -1,20 +1,24 @@
-import { ArrowRight, ShieldCheck } from "lucide-react";
-import Button from "../common/Button";
+import { ShieldCheck } from "lucide-react";
+import { useState } from "react";
 import { signInWithGoogle } from "@/data/userServices";
 
-type AuthSectionProps = {
-  setShowPhonePopup: React.Dispatch<React.SetStateAction<boolean>>;
-};
-
-const AuthSection = ({ setShowPhonePopup }: AuthSectionProps) => {
+const AuthSection = () => {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const handleGoogleLogin = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
     try {
       await signInWithGoogle();
     } catch (error) {
-      console.error("Google login failed:", error);
+      setMessage(
+        error instanceof Error ? error.message : "Sign-in failed. Try again.",
+      );
+    } finally {
+      setBusy(false);
     }
   };
-
   return (
     <>
       <section className="relative flex min-h-screen flex-col bg-background">
@@ -42,33 +46,23 @@ const AuthSection = ({ setShowPhonePopup }: AuthSectionProps) => {
           </div>
           {/* Auth methods */}
           <div className="mt-9">
-            {/* Google */}
-            <Button className="cursor-pointer" onClick={handleGoogleLogin}>
-              <img src="/google.svg.webp" alt="" className="size-7" />
-              <span>Continue with Google</span>
-            </Button>
-            {/* Divider */}
-            <div className="my-5 flex items-center gap-4">
-              <div className="h-px flex-1 bg-slate-200" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                or
-              </span>
-              <div className="h-px flex-1 bg-slate-200" />
-            </div>
-            {/* Phone */}
             <button
-              type="button"
-              onClick={() => setShowPhonePopup(true)}
-              className=" group cursor-pointer flex h-12 w-full items-center justify-between rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-white shadow-[0_6px_16px_rgba(15,118,110,0.18)] transition-all duration-200 hover:bg-primary-dark hover:shadow-[0_8px_20px_rgba(15,118,110,0.22)] active:scale-[0.99] "
+              disabled={busy}
+              onClick={() => void handleGoogleLogin()}
+              className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-line bg-[var(--panel)] text-[var(--text)] disabled:opacity-50"
             >
-              <span className="flex-1 text-center">
-                Continue with phone number
-              </span>
-              <ArrowRight
-                size={17}
-                className="transition-transform duration-200 group-hover:translate-x-0.5"
-              />
+              <img src="/google.svg.webp" alt="" className="size-7" />
+              {busy ? "Signing in…" : "Continue with Google"}
             </button>
+            {message && (
+              <p role="alert" className="mt-3 text-sm text-red-600">
+                {message}
+              </p>
+            )}
+            <p className="mt-4 text-center text-xs text-[var(--muted)]">
+              Phone OTP is not enabled on the shared Cognito backend. Use Google
+              sign-in.
+            </p>
             {/* Security */}
             <div className="mt-6 flex items-center justify-center gap-2 text-[10px] text-slate-400">
               <ShieldCheck size={13} /> Secure authentication

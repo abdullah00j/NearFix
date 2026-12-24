@@ -50,7 +50,6 @@ export default function LiveCustomerToast() {
                 <X size={16} />
               </button>
             </div>
-            <p className="truncate text-xs text-white/90">{notice.email}</p>
           </>
         )}
       </aside>

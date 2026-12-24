@@ -1,3 +1,4 @@
+import type { Schema } from "../../../amplify/data/resource";
 import { fetchAuthSession } from "aws-amplify/auth";
 import { getUrl, uploadData } from "aws-amplify/storage";
 import { client } from "../../lib/amplify";
@@ -27,12 +28,18 @@ export async function getCurrentProviderApplicationStatus(userId: string) {
   const { data, errors } = await client.models.ProviderApplication.list({
     filter: { userId: { eq: userId } },
     authMode: "userPool",
-    selectionSet: ["id", "applicationStatus"],
+    selectionSet: ["id", "applicationStatus", "updatedAt"] as const,
   });
 
   throwModelErrors(errors, "Unable to load your provider application status.");
   return String(
-    data?.find((application) => application !== null)?.applicationStatus ?? "",
+    (
+      data as unknown as
+        { applicationStatus: string; updatedAt: string }[] | null
+    )
+      ?.filter(Boolean)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+      ?.applicationStatus ?? "",
   );
 }
 
@@ -68,41 +75,72 @@ export async function getCurrentProviderApplicationStatus(userId: string) {
 
 // SERVICES
 
+import { nearFixCommand } from "@/data/BOOKING/NearFixCommand";
 export async function createService(input: CreateProviderServiceInput) {
-  const { data, errors } = await client.models.ProviderService.create(
-    input as unknown as Parameters<
-      typeof client.models.ProviderService.create
-    >[0],
-  );
-  throwModelErrors(errors, "Unable to create listing.");
-  return data;
+  const id = await nearFixCommand("CREATE_SERVICE", {
+    providerId: input.providerId,
+    category: input.category,
+    price: input.price,
+    pricingType: input.pricingType,
+    description: input.description,
+    images: input.ProductImages ?? [],
+  });
+  return (await client.models.ProviderService.get({ id })).data;
 }
 
 export async function updateService(input: UpdateServiceInput) {
-  const { data, errors } = await client.models.ProviderService.update(
-    input as unknown as Parameters<
-      typeof client.models.ProviderService.update
-    >[0],
+  const { data: listing, errors } = await client.models.ProviderService.get({
+    id: input.id,
+  });
+  throwModelErrors(errors, "Unable to load listing.");
+  if (!listing) throw new Error("Listing is unavailable.");
+  const id = await nearFixCommand(
+    input.isActive !== undefined ? "SET_LISTING_VISIBILITY" : "UPDATE_SERVICE",
+    {
+      serviceId: input.id,
+      expectedUpdatedAt: listing.updatedAt,
+      isActive: input.isActive,
+      category: input.category ?? listing.category,
+      price: input.price ?? listing.price,
+      pricingType: input.pricingType ?? listing.pricingType,
+      description: input.description ?? listing.description ?? "",
+      images: input.ProductImages ?? listing.ProductImages ?? [],
+    },
   );
-
-  throwModelErrors(errors, "Unable to update listing.");
-
-  return data;
+  return (await client.models.ProviderService.get({ id })).data;
 }
 
 export async function deleteService(id: string) {
-  const { data, errors } = await client.models.ProviderService.delete({ id });
-
-  throwModelErrors(errors, "Unable to delete listing.");
-  return data;
+  const { data: listing, errors } = await client.models.ProviderService.get({
+    id,
+  });
+  throwModelErrors(errors, "Unable to load listing.");
+  if (!listing) throw new Error("Listing unavailable.");
+  const result = await nearFixCommand("SET_LISTING_VISIBILITY", {
+    serviceId: id,
+    expectedUpdatedAt: listing.updatedAt,
+    isActive: false,
+  });
+  return (await client.models.ProviderService.get({ id: result })).data;
 }
-
-export async function getServiceList() {
-  const { data, errors } = await client.models.ProviderService.list();
-
-  throwModelErrors(errors, "Unable to fetch services.");
-
-  return data;
+export async function getServiceList(providerId: string) {
+  const rows: Schema["ProviderService"]["type"][] = [];
+  let nextToken: string | null | undefined;
+  do {
+    const {
+      data,
+      errors,
+      nextToken: next,
+    } = await client.models.ProviderService.list({
+      filter: { providerId: { eq: providerId } },
+      limit: 100,
+      nextToken,
+    });
+    throwModelErrors(errors, "Unable to fetch your services.");
+    rows.push(...data.filter((service) => service !== null));
+    nextToken = next;
+  } while (nextToken);
+  return rows.filter((service) => service.providerId === providerId);
 }
 
 export async function getCurrentProvider(userId: string) {

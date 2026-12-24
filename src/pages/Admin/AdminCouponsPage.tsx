@@ -1,7 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, Trash2 } from "lucide-react";
-import { Panel, RefreshButton, StatusBadge } from "@/components/Pages/ADMIN/Shared";
+import {
+  Panel,
+  RefreshButton,
+  StatusBadge,
+} from "@/components/Pages/ADMIN/Shared";
 import AdminPageHeader from "@/components/Pages/ADMIN/Shared/AdminPageHeader";
 import { client } from "@/lib/amplify";
 import { throwModelErrors } from "@/lib/errors";
@@ -61,8 +65,13 @@ async function saveCoupon(input: CouponInput) {
     isActive: input.isActive,
   };
   const result = input.id
-    ? await client.models.Coupon.update({ id: input.id, ...fields })
-    : await client.models.Coupon.create(fields);
+    ? await client.models.Coupon.update({
+        id: input.id,
+        ...fields,
+      } as unknown as Parameters<typeof client.models.Coupon.update>[0])
+    : await client.models.Coupon.create(
+        fields as unknown as Parameters<typeof client.models.Coupon.create>[0],
+      );
   throwModelErrors(result.errors, "Unable to save promotion.");
   if (!result.data) throw new Error("Promotion was not saved.");
   await recordAdminAuditLog({

@@ -56,6 +56,7 @@ const AppLayout = () => {
   );
 };
 
+import NotFound from "./pages/Common/NotFound";
 const router = createBrowserRouter([
   {
     element: <PublicRoute />,
@@ -290,7 +291,7 @@ const router = createBrowserRouter([
   },
   {
     path: "*",
-    element: <div>404 Not Found</div>,
+    element: <NotFound />,
   },
 ]);
 

@@ -16,6 +16,8 @@ export const useNotifications = (userId?: string) => {
   const query = useQuery({
     queryKey,
     queryFn: () => listNotifications(userId!),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
     enabled: Boolean(userId),
   });
   useEffect(() => {

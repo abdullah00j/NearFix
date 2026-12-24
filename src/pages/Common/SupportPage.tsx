@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { LifeBuoy, Send } from "lucide-react";
 import CommonPageHeader from "@/components/Pages/COMMONPAGES/Shared/CommonPageHeader";
-import Loader from "@/components/common/Loader";
+import ScreenSkeleton from "@/components/common/ScreenSkeleton";
+import QueryError from "@/components/common/QueryError";
 import { useCurrentUser } from "@/context/UserContext";
 import { useSupportTickets } from "@/data/SUPPORT/SupportQueries";
 import { useCreateSupportTicket } from "@/data/SUPPORT/SupportMutations";
@@ -99,8 +100,13 @@ export default function SupportPage() {
             Check the latest status and any reply from support.
           </p>
         </div>
-        {ticketsQuery.isLoading ? (
-          <Loader label="Loading support requests..." />
+        {ticketsQuery.isError ? (
+          <QueryError
+            message={ticketsQuery.error.message}
+            retry={() => void ticketsQuery.refetch()}
+          />
+        ) : ticketsQuery.isLoading ? (
+          <ScreenSkeleton label="Loading support requests..." />
         ) : ticketsQuery.data?.length ? (
           <div className="space-y-3">
             {ticketsQuery.data.map((ticket) => (

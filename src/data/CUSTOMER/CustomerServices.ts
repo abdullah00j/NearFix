@@ -1,3 +1,4 @@
+import { nearFixCommand } from "@/data/BOOKING/NearFixCommand";
 import { getUrl } from "aws-amplify/storage";
 import { client } from "../../lib/amplify";
 import { throwModelErrors } from "../../lib/errors";
@@ -5,7 +6,6 @@ import { throwModelErrors } from "../../lib/errors";
 export type CustomerJoinNotice = {
   id: string;
   name: string;
-  email: string;
 };
 
 export type PublicProviderService = {
@@ -26,10 +26,7 @@ export type PublicProviderService = {
     experience: string | null;
     serviceArea: string | null;
     verificationStatus:
-      | "PENDING"
-      | "APPROVED"
-      | "REJECTED"
-      | "CHANGE_REQUESTED";
+      "PENDING" | "APPROVED" | "REJECTED" | "CHANGE_REQUESTED";
     availabilityStatus: "ONLINE" | "OFFLINE" | "BUSY";
   } | null;
 
@@ -67,6 +64,67 @@ export async function getCustomerContentBannerUrl(path: string) {
   return url.toString();
 }
 
+type ServiceSelection = {
+  id: string;
+  description: string | null;
+  price: number;
+  category: string;
+  pricingType: PublicProviderService["pricingType"];
+  isActive: boolean | null;
+  providerId: string;
+  ProductImages: (string | null)[] | null;
+  provider: PublicProviderService["provider"];
+};
+const serviceSelection = [
+  "id",
+  "description",
+  "price",
+  "category",
+  "pricingType",
+  "isActive",
+  "providerId",
+  "ProductImages",
+  "provider.id",
+  "provider.businessName",
+  "provider.bio",
+  "provider.experience",
+  "provider.serviceArea",
+  "provider.verificationStatus",
+  "provider.availabilityStatus",
+  "provider.userId",
+] as const;
+async function selectServices(filter?: Record<string, unknown>) {
+  // Narrow the inferred SDK selection type at this GraphQL boundary. The explicit selection above controls the returned fields.
+  const list = client.models.ProviderService.list as unknown as (options: {
+    filter?: Record<string, unknown>;
+    limit: number;
+    nextToken?: string | null;
+    selectionSet: typeof serviceSelection;
+  }) => Promise<{
+    data: (ServiceSelection | null)[];
+    errors?: readonly { message?: string | null }[];
+    nextToken?: string | null;
+  }>;
+  const rows: ServiceSelection[] = [];
+  let nextToken: string | null | undefined;
+  do {
+    const result = await list({
+      filter,
+      limit: 200,
+      nextToken,
+      selectionSet: serviceSelection,
+    });
+    throwModelErrors(result.errors, "Unable to fetch services.");
+    rows.push(
+      ...result.data.filter(
+        (value): value is ServiceSelection => value !== null,
+      ),
+    );
+    nextToken = result.nextToken;
+  } while (nextToken);
+  return rows;
+}
+
 export async function getCustomerFavourites(userId: string) {
   const { data, errors } = await client.models.Favourite.list({
     filter: { userId: { eq: userId } },
@@ -87,34 +145,9 @@ export async function getCustomerFavourites(userId: string) {
     return [];
   }
 
-  const { data: providerServices, errors: serviceErrors } =
-    await client.models.ProviderService.list({
-      filter: {
-        or: serviceIds.map((id) => ({
-          id: { eq: id },
-        })),
-      },
-      selectionSet: [
-        "id",
-        "description",
-        "price",
-        "category",
-        "pricingType",
-        "isActive",
-        "providerId",
-        "ProductImages",
-        "provider.id",
-        "provider.businessName",
-        "provider.bio",
-        "provider.experience",
-        "provider.serviceArea",
-        "provider.verificationStatus",
-        "provider.availabilityStatus",
-        "provider.userId",
-      ] as const,
-    });
-
-  throwModelErrors(serviceErrors, "Unable to load favourite services.");
+  const providerServices = await selectServices({
+    or: serviceIds.map((id) => ({ id: { eq: id } })),
+  });
 
   return Promise.all(
     (providerServices ?? [])
@@ -167,66 +200,35 @@ export async function toggleCustomerFavourite(input: {
 
   const existing = matches?.find((item) => item !== null);
 
-  if (existing) {
-    const result = await client.models.Favourite.delete({ id: existing.id });
-    throwModelErrors(result.errors, "Unable to remove favourite.");
-    return false;
-  }
-
-  const result = await client.models.Favourite.create({
-    userId: input.userId,
-    providerService: input.providerService,
+  await nearFixCommand("TOGGLE_FAVOURITE", {
+    serviceId: input.providerService,
+    existingId: existing?.id,
   });
-
-  throwModelErrors(result.errors, "Unable to save favourite.");
-  return true;
+  return !existing;
 }
 
 // Get a list of provider services along with their associated provider information and ratings.
 export async function getProviderServiceListing(
-  userId: string,
+  _userId?: string,
 ): Promise<PublicProviderService[]> {
-  const [serviceResult] = await Promise.all([
-    client.models.ProviderService.list({
-      limit: 200,
-      selectionSet: [
-        "id",
-        "description",
-        "price",
-        "category",
-        "pricingType",
-        "isActive",
-        "providerId",
-        "ProductImages",
-        "id",
-        "provider.id",
-        "provider.businessName",
-        "provider.bio",
-        "provider.experience",
-        "provider.serviceArea",
-        "provider.verificationStatus",
-        "provider.availabilityStatus",
-        "provider.userId",
-      ] as const,
+  const [services, reviews] = await Promise.all([
+    selectServices({ isActive: { eq: true } }),
+    client.models.Reviews.list({
+      limit: 1000,
+      selectionSet: ["revieweeId", "rating", "type"] as const,
     }),
   ]);
-  
-  console.log("getProviderServiceListing serviceResult", serviceResult);
-
-  throwModelErrors(serviceResult.errors, "Unable to fetch services.");
-
-
-  // const ratingsByProvider = new Map<string, { total: number; count: number }>();
-  // for (const review of reviewsResult.data ?? []) {
-  //   if (!review || review.type !== "CUSTOMER_TO_PROVIDER") continue;
-  //   const summary = ratingsByProvider.get(review.revieweeId) ?? { total: 0, count: 0 };
-  //   summary.total += review.rating ?? 0;
-  //   summary.count += 1;
-  //   ratingsByProvider.set(review.revieweeId, summary);
-  // }
-
+  throwModelErrors(reviews.errors, "Unable to fetch reviews.");
+  const ratings = new Map<string, { total: number; count: number }>();
+  for (const review of reviews.data ?? []) {
+    if (!review || review.type !== "CUSTOMER_TO_PROVIDER") continue;
+    const r = ratings.get(review.revieweeId) ?? { total: 0, count: 0 };
+    r.total += review.rating;
+    r.count++;
+    ratings.set(review.revieweeId, r);
+  }
   return Promise.all(
-    (serviceResult.data ?? [])
+    services
       .filter((service) => service !== null)
       .map(async (service) => {
         const imagePath =
@@ -270,8 +272,11 @@ export async function getProviderServiceListing(
           verificationStatus: service.provider?.verificationStatus,
           availabilityStatus: service.provider?.availabilityStatus,
           userId: service.provider?.userId,
-          averageRating: 0,
-          reviewCount: 0,
+          averageRating: ratings.has(service.providerId)
+            ? ratings.get(service.providerId)!.total /
+              ratings.get(service.providerId)!.count
+            : 0,
+          reviewCount: ratings.get(service.providerId)?.count ?? 0,
         };
       }),
   );
@@ -344,6 +349,7 @@ export function observeNewCustomerSignups(
 
   return client.models.NearFixUser.observeQuery({
     authMode: "userPool",
+    selectionSet: ["id", "name", "activeRole"] as const,
   }).subscribe({
     next: ({ items, isSynced }) => {
       if (!hasInitialSnapshot) {
@@ -366,7 +372,6 @@ export function observeNewCustomerSignups(
         onJoin({
           id: newCustomer.id,
           name: newCustomer.name,
-          email: newCustomer.email,
         });
       }
     },
